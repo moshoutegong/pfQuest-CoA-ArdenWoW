@@ -555,7 +555,7 @@ function tracker.ButtonAdd(title, node)
     end
   end
 
-  if id > 25 then return end
+  if id > 50 then return end
 
   -- create one if required
   if not tracker.buttons[id] then
@@ -613,11 +613,11 @@ function tracker.Reset()
   end
 
   -- add tracked quests
-  local _, numQuests = GetNumQuestLogEntries()
+  local numEntries, numQuests = GetNumQuestLogEntries()
   local found = 0
 
-  -- iterate over all quests
-  for qlogid=1,40 do
+  -- iterate over all quests (supports servers with >25 native quest log cap)
+  for qlogid=1, math.max(numEntries or 0, 40) do
     local title, level, tag, header, collapsed, complete = compat.GetQuestLogTitle(qlogid)
     if title and not header then
       local watched = IsQuestWatched(qlogid)

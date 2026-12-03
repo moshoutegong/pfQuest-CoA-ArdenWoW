@@ -110,8 +110,14 @@ if type(ExtendedQuestLog_UpdateTitleButton) == "function" then
     if not text then return end
     local prefix, rest = string.match(text, "^(%s*%[%d+%] )(.*)$")
     if not prefix then prefix, rest = string.match(text, "^(%s*)(.*)$") end
-    local zh = ZhFor(nil, rest)
-    if zh and zh.T then button:SetText(prefix .. zh.T) end
+    local qid = tonumber(entry.questID or entry.id)
+    local zh = ZhFor(qid, rest)
+    local cn = zh and zh.T
+    if not cn and HM_pfQuest and type(HM_pfQuest.QuestToCN) == "function" then
+      local translated = HM_pfQuest:QuestToCN(rest)
+      if translated and translated ~= rest then cn = translated end
+    end
+    if cn then button:SetText(prefix .. cn) end
   end)
 end
 

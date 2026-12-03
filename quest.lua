@@ -239,12 +239,12 @@ function pfQuest:UpdateQuestlog()
   -- initialize flip flop if not yet defined
   pfQuest.questlog_tmp = pfQuest.questlog_tmp or questlog_flip
 
-  local _, numQuests = GetNumQuestLogEntries()
+  local numEntries, numQuests = GetNumQuestLogEntries()
   local found = 0
   local change = nil
 
-  -- iterate over all quests
-  for qlogid=1,40 do
+  -- iterate over all quests (supports servers with >25 native quest log cap)
+  for qlogid=1, math.max(numEntries or 0, 40) do
     local title, _, _, header, _, complete = compat.GetQuestLogTitle(qlogid)
     local objectives = GetNumQuestLeaderBoards(qlogid)
     local watched, questid, state

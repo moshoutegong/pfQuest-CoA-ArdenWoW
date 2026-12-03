@@ -24,6 +24,10 @@
 - 统一所有新增任务在标题、目标、正文、NPC/物件/物品名与追踪栏之间的中文译名，排查并清理西班牙语残留与机翻漂移。
 
 ### 问题修复
+- **适配 ArdenWoW 50 个同时任务上限**（`quest.lua`、`tracker.lua`、`coa/extended_locale.lua`）
+  - 解除 `quest.lua` 与 `tracker.lua` 中写死的 `1..40` 任务日志行循环上限，改为动态读取 `GetNumQuestLogEntries()` 的实际总行数，避免任务数量超过 25 个后第 41 行起的任务不显示地图点位或漏出追踪。
+  - 将 `tracker.lua` 的追踪按钮上限从 `25` 提升至 `50`。
+  - 优化 `coa/extended_locale.lua` 扩展任务列表标题的汉化查询，优先读取条目任务 ID 并回退查词库，免点击即可直接显示中文标题。
 - **修复登录后部分地图任务点位仍显示英文的竞态 Bug**（`quest.lua`、`coa/compat.lua`）
   - 修复 `quest.lua` 在 `pfCoA.ApplyChinese()` 切换中文前抢先扫描任务日志导致个别任务点位滞留英文的问题。
   - 新增 `pfCoA.chineseApplied` 就绪门控，并在 `ApplyChinese()` 完成后触发 `pfQuest:ResetAll()`（同步清空 `pfQuest.queue`），彻底消除中英文混显。
