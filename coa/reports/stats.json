@@ -1,0 +1,18 @@
+{
+  "quests": {
+    "new": 3011,
+    "updated": 248
+  },
+  "units": {
+    "new": 3353,
+    "updated": 909
+  },
+  "objects": {
+    "new": 538,
+    "updated": 23
+  },
+  "items": {
+    "new": 936,
+    "updated": 18
+  }
+}

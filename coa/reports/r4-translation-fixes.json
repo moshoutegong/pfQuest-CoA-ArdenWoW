@@ -1,0 +1,36 @@
+{
+  "new_fixes": {
+    "641": {
+      "O": "把修复的索拉丁符印交给落锤村的森古。"
+    },
+    "8890": {
+      "O": "回去向永歌森林远行者居所的魔导师达斯维瑟报告。"
+    },
+    "11622": {
+      "O": "在北风苔原的裂鞭废墟寻找维赫亚。"
+    }
+  },
+  "preserve_item_name": {
+    "43238": "失去光泽的银锭"
+  },
+  "deferred_quests": [
+    6568,
+    9085
+  ],
+  "unverified_story_preserved": [
+    17002
+  ],
+  "translation_policy": "WLK已有中文优先沿用，避免润色改写；飞升自定义任务按WoW已有术语翻译；明确的CoA英文数量覆盖优先于旧版中文。",
+  "canonical_text_retained": [
+    642,
+    866,
+    12734
+  ],
+  "wowhead_verified": {
+    "12734": "https://www.wowhead.com/wotlk/cn/quest=12734/",
+    "641": "https://www.wowhead.com/forever/cn/quest=641/",
+    "642": "https://www.wowhead.com/classic/cn/quest=642/",
+    "866": "https://www.wowhead.com/tbc/cn/quest=866/"
+  },
+  "source_limit": "12734已取得WLK中文网页；641/642/866网页检索仅返回其他经典版本，不能声称已逐条核对全部WLK网页。"
+}

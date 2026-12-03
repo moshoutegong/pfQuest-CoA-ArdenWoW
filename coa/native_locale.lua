@@ -1,0 +1,314 @@
+-- Native Blizzard UI display localization for English Ascension servers.
+-- Display text only: pfQuest keeps using its cached English APIs for matching.
+
+local function chineseName(kind, id)
+  id = tonumber(id)
+  if not id or not pfDB or not pfDB[kind] then return nil end
+  local value = pfDB[kind].zhCN and pfDB[kind].zhCN[id]
+  if kind == "quests" then
+    return type(value) == "table" and value.T or nil
+  end
+  return type(value) == "string" and value or nil
+end
+
+local function translateName(kind, name)
+  if type(name) ~= "string" or name == "" or not HM_pfQuest then return name end
+  local method = kind == "quests" and "QuestToCN" or (kind == "units" and "UnitToCN" or "ItemToCN")
+  if type(HM_pfQuest[method]) ~= "function" then return name end
+  return HM_pfQuest[method](HM_pfQuest, name) or name
+end
+
+local function setDisplayText(fontString, text)
+  if not fontString or type(text) ~= "string" or text == "" then return end
+  if type(fontString.GetText) ~= "function" or type(fontString.SetText) ~= "function" then return end
+  local old = fontString:GetText()
+  if not old or old == "" or old == text then return end
+  local color = string.match(old, "^(|c%x%x%x%x%x%x%x%x)")
+  fontString:SetText(color and (color .. text .. "|r") or text)
+end
+
+-- Untranslated getter, captured before the hooks below; used to read quest IDs.
+local rawGetQuestLogTitle = GetQuestLogTitle
+
+-- Quest log titles: use the real server quest ID, never a title-to-one-ID guess.
+-- Zero-table implementation (avoids creating a pack() table on every call).
+if type(GetQuestLogTitle) == "function" then
+  local original = GetQuestLogTitle
+  GetQuestLogTitle = function(index)
+    local title, level, questTag, suggestedGroup, isHeader, isCollapsed, isComplete, isDaily, questID, r10 = original(index)
+    local id = tonumber(questID)
+    if id and not isHeader then
+      title = chineseName("quests", id) or title
+    end
+    return title, level, questTag, suggestedGroup, isHeader, isCollapsed, isComplete, isDaily, questID, r10
+  end
+end
+
+-- Objectives retain counters and all non-name text.
+if type(GetQuestLogLeaderBoard) == "function" then
+  local original = GetQuestLogLeaderBoard
+  GetQuestLogLeaderBoard = function(objIndex, questIndex)
+    local text, objType, finished = original(objIndex, questIndex)
+    if text and pfCoA and type(pfCoA.TranslateObjective) == "function" then
+      text = pfCoA.TranslateObjective(text) or text
+    end
+    return text, objType, finished
+  end
+end
+
+-- Quest text (description, objective summary). The objective tracker shows this
+-- summary for quests without counter objectives ("Report to ..."), so translate it
+-- like titles and objectives. pfQuest identifies quests by the English text: it
+-- reads the untranslated original through pfCoA.GetQuestLogQuestTextEN.
+local function formatQuestText(text)
+  if type(text) ~= "string" then return text end
+  if pfDatabase and pfDatabase.FormatQuestText then
+    return pfDatabase:FormatQuestText(text)
+  end
+  return (string.gsub(text, "%$[Bb]", "\n"))
+end
+
+-- Latin text with no multi-byte (CJK) characters, i.e. not yet localized.
+local function isStillEnglish(text)
+  return type(text) == "string" and text:find("%a") ~= nil and not text:find("[\128-\255]")
+end
+
+local function zhQuest(questID)
+  local zh = questID and pfDB and pfDB.quests and pfDB.quests.zhCN and pfDB.quests.zhCN[questID]
+  return type(zh) == "table" and zh or nil
+end
+
+if type(GetQuestLogQuestText) == "function" then
+  local original = GetQuestLogQuestText
+  pfCoA.GetQuestLogQuestTextEN = original
+
+  GetQuestLogQuestText = function(index, ...)
+    local desc, obj = original(index, ...)
+    local logIndex = tonumber(index) or (GetQuestLogSelection and GetQuestLogSelection())
+    if logIndex and logIndex > 0 and type(rawGetQuestLogTitle) == "function" then
+      local questID = tonumber((select(9, rawGetQuestLogTitle(logIndex))))
+      local zh = zhQuest(questID)
+      if zh then
+        -- Only replace text that is still English. Text another translation layer
+        -- (HM) already localized is kept: COAQuestButton links quest items to quests
+        -- by finding the item's client name in this text, and pfQuest's wording of
+        -- item names can differ, which unlinked items and showed them at any range.
+        if zh.D and isStillEnglish(desc) then desc = formatQuestText(zh.D) end
+        if zh.O and isStillEnglish(obj) then obj = formatQuestText(zh.O) end
+      end
+    end
+    return desc, obj
+  end
+end
+
+-- Objective tracker: for quests without counter objectives it shows a server line
+-- such as "Report to ... in Tanaris." that no getter translates (the quest text
+-- API is already Chinese here, yet this line is a different, English sentence).
+-- The tracker draws each quest's title line, then its objective lines: under a
+-- tracked quest's title, replace lines that are still pure English with that
+-- quest's zhCN objective. Chinese lines are left alone.
+local function normalizeLine(text)
+  if type(text) ~= "string" then return nil end
+  text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  text = text:gsub("^[%s%-]+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+  return text
+end
+
+
+local function translateWatchLines()
+  local lines = _G.WATCHFRAME_QUESTLINES
+  if type(lines) ~= "table" then return end
+  if type(GetNumQuestWatches) ~= "function" or type(GetQuestIndexForWatch) ~= "function" then return end
+
+  -- Displayed (translated) title -> zhCN objective, or false when the quest has
+  -- none. Every tracked title is kept so it ends the previous quest's lines.
+  local byTitle, any = {}, false
+  for w = 1, (GetNumQuestWatches() or 0) do
+    local index = GetQuestIndexForWatch(w)
+    if index and index > 0 then
+      local zh = zhQuest(tonumber((select(9, rawGetQuestLogTitle(index)))))
+      local shownTitle = normalizeLine((GetQuestLogTitle(index)))
+      if shownTitle and shownTitle ~= "" then
+        if zh and zh.O then
+          byTitle[shownTitle] = formatQuestText(zh.O)
+          any = true
+        elseif byTitle[shownTitle] == nil then
+          byTitle[shownTitle] = false
+        end
+      end
+    end
+  end
+  if not any then return end
+
+  local current -- zhCN objective of the quest whose lines we are walking
+  for _, line in ipairs(lines) do
+    local fs = line and line.text
+    local text = fs and fs.GetText and fs:GetText()
+    if text and text ~= "" and (not line.IsShown or line:IsShown()) then
+      local key = normalizeLine(text)
+      if byTitle[key] ~= nil then
+        current = byTitle[key] or nil
+      elseif current and isStillEnglish(key) then
+        local color = string.match(text, "^(|c%x%x%x%x%x%x%x%x)")
+        fs:SetText(color and (color .. current .. "|r") or current)
+      end
+    end
+  end
+end
+
+if type(WatchFrame_Update) == "function" then
+  hooksecurefunc("WatchFrame_Update", translateWatchLines)
+end
+
+-- /pfcoatrack: print what the tracker shows vs. what the translation expects.
+SLASH_PFCOATRACK1 = "/pfcoatrack"
+SlashCmdList = SlashCmdList or {}
+SlashCmdList.PFCOATRACK = function()
+  local p = function(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfTrack|r " .. tostring(msg)) end
+  p("WatchFrame_Update=" .. type(WatchFrame_Update) .. " lines=" .. type(_G.WATCHFRAME_QUESTLINES)
+    .. " n=" .. tostring(type(_G.WATCHFRAME_QUESTLINES) == "table" and #_G.WATCHFRAME_QUESTLINES or "-")
+    .. " watches=" .. tostring(GetNumQuestWatches and GetNumQuestWatches()))
+  local getEN = pfCoA.GetQuestLogQuestTextEN
+  local selection = GetQuestLogSelection and GetQuestLogSelection()
+  for w = 1, (GetNumQuestWatches and GetNumQuestWatches() or 0) do
+    local index = GetQuestIndexForWatch(w)
+    local title, _, _, _, _, _, _, _, id = rawGetQuestLogTitle(index or 0)
+    local zh = zhQuest(tonumber(id))
+    local en
+    if index and getEN then SelectQuestLogEntry(index); local _, o = getEN(); en = o end
+    p(string.format("watch %d: idx=%s id=%s zhO=%s title=%s en=[%s]", w, tostring(index), tostring(id),
+      tostring(zh and zh.O ~= nil), tostring(title), tostring(normalizeLine(en))))
+  end
+  if selection and selection > 0 then SelectQuestLogEntry(selection) end
+  if type(_G.WATCHFRAME_QUESTLINES) == "table" then
+    for i, line in ipairs(_G.WATCHFRAME_QUESTLINES) do
+      local text = line and line.text and line.text:GetText()
+      if text and text ~= "" and line:IsShown() then
+        p(string.format("line %d: [%s]", i, normalizeLine(text)))
+      end
+    end
+  end
+end
+
+-- These APIs return the displayed name as their first value. Preserve all other returns
+-- without allocating a temporary pack() table on every call.
+local function replaceFirst(kind, first, ...)
+  if first then first = translateName(kind, first) end
+  return first, ...
+end
+
+local function hookFirstName(apiName, kind)
+  local original = _G[apiName]
+  if type(original) ~= "function" then return end
+  _G[apiName] = function(...)
+    return replaceFirst(kind, original(...))
+  end
+end
+
+hookFirstName("GetTitleText", "quests")
+hookFirstName("GetActiveTitle", "quests")
+hookFirstName("GetAvailableTitle", "quests")
+hookFirstName("GetAbandonQuestName", "quests")
+hookFirstName("GetQuestLogChoiceInfo", "items")
+hookFirstName("GetQuestLogRewardInfo", "items")
+hookFirstName("GetQuestItemInfo", "items")
+
+local function itemIDFromLink(link)
+  if type(link) == "number" then return link end
+  if type(link) ~= "string" then return nil end
+  return tonumber(string.match(link, "item:(%d+):") or string.match(link, "^item:(%d+)$") or string.match(link, "^(%d+)$"))
+end
+
+local function unitChineseName(unit, fallback)
+  if unit and type(UnitIsPlayer) == "function" and UnitIsPlayer(unit) then return nil end
+  if unit and type(GetCreatureIDFromUnit) == "function" then
+    local ok, id = pcall(GetCreatureIDFromUnit, unit)
+    if ok and id then
+      local translated = chineseName("units", id)
+      if translated then return translated end
+    end
+  end
+  local name = fallback
+  if not name and unit and type(UnitName) == "function" then name = UnitName(unit) end
+  if not name then return nil end
+  local translated = translateName("units", name)
+  return translated ~= name and translated or nil
+end
+
+local function translateItemTooltip(tooltip)
+  if not tooltip or type(tooltip.GetItem) ~= "function" then return end
+  local _, link = tooltip:GetItem()
+  local translated = chineseName("items", itemIDFromLink(link))
+  if not translated then return end
+  local name = tooltip:GetName()
+  if name then setDisplayText(_G[name .. "TextLeft1"], translated) end
+end
+
+local function translateUnitTooltip(tooltip)
+  if not tooltip or type(tooltip.GetUnit) ~= "function" then return end
+  local _, unit = tooltip:GetUnit()
+  local translated = unitChineseName(unit)
+  if not translated then return end
+  local name = tooltip:GetName()
+  if name then setDisplayText(_G[name .. "TextLeft1"], translated) end
+end
+
+for _, name in ipairs({"GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ShoppingTooltip3"}) do
+  local tooltip = _G[name]
+  if tooltip and type(tooltip.HookScript) == "function" then
+    tooltip:HookScript("OnTooltipSetItem", translateItemTooltip)
+    if name == "GameTooltip" then tooltip:HookScript("OnTooltipSetUnit", translateUnitTooltip) end
+  end
+end
+
+local function translateUnitFrame(unit, fontStringName)
+  if not unit or not _G[fontStringName] then return end
+  if type(UnitExists) == "function" and not UnitExists(unit) then return end
+  local translated = unitChineseName(unit)
+  if translated then setDisplayText(_G[fontStringName], translated) end
+end
+
+local function updateNativeNames()
+  translateUnitFrame("target", "TargetFrameTextureFrameNameText")
+  translateUnitFrame("focus", "FocusFrameTextureFrameNameText")
+  translateUnitFrame("targettarget", "TargetFrameToTTextureFrameNameText")
+  translateUnitFrame("focustarget", "FocusFrameToTTextureFrameNameText")
+
+  local npcName = unitChineseName("npc")
+  if npcName then
+    setDisplayText(_G.QuestFrameNpcNameText, npcName)
+    setDisplayText(_G.GossipFrameNpcNameText, npcName)
+  end
+end
+
+local timer = CreateFrame("Frame")
+timer:Hide()
+timer:SetScript("OnUpdate", function(self, elapsed)
+  self.elapsed = (self.elapsed or 0) + (elapsed or arg1 or 0)
+  if self.elapsed < 0.02 then return end
+  self:Hide()
+  self.elapsed = 0
+  updateNativeNames()
+end)
+
+local function queueNativeUpdate()
+  timer.elapsed = 0
+  timer:Show()
+end
+
+local events = CreateFrame("Frame")
+for _, event in ipairs({
+  "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "UNIT_NAME_UPDATE",
+  "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW"
+}) do
+  events:RegisterEvent(event)
+end
+events:SetScript("OnEvent", queueNativeUpdate)
+
+pfCoA.nativeLocale = { version = 1, update = updateNativeNames }
+SLASH_PFCOANATIVECN1 = "/pfcoacn"
+SlashCmdList = SlashCmdList or {}
+SlashCmdList.PFCOANATIVECN = function()
+  updateNativeNames()
+  print("pfQuest 原生界面汉化已加载：任务标题、任务目标、任务奖励、物品提示和 NPC 名称。")
+end

@@ -1,0 +1,4 @@
+Base addon: pfQuest by Shagu; original LICENSE retained in addon root.
+Database source: the user-supplied Questie-X 1.6.4, WotLKDB 1.4.8, AscensionDB 1.0.3 and CoADB 2026.10.16 bundle.
+Original database licenses are preserved in this folder.
+New conversion scripts and Chinese additions: generated for the user on 2026-10-25.
