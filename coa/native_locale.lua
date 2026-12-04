@@ -356,10 +356,14 @@ local function translateQuestTooltip(tooltip, link)
         setDisplayText(fs, zh.T)
       elseif i > 1 then
         local bullet, rest = string.match(text, "^(%s*%-%s*)(.+)$")
-        if bullet and rest and pfCoA and type(pfCoA.TranslateObjective) == "function" then
-          local tr = pfCoA.TranslateObjective(rest)
+        if bullet and rest then
+          local tr = pfCoA and type(pfCoA.TranslateObjective) == "function" and pfCoA.TranslateObjective(rest)
           if tr and tr ~= rest then
             setDisplayText(fs, bullet .. tr)
+          elseif isStillEnglish(rest) and zh and zh.O
+              and not string.find(rest, "\195\151%s*%d+")
+              and not string.find(rest, "%d+%s*/%s*%d+") then
+            setDisplayText(fs, bullet .. formatQuestText(zh.O))
           end
         elseif isStillEnglish(text) and not replacedBody and zh and zh.O then
           setDisplayText(fs, formatQuestText(zh.O))
