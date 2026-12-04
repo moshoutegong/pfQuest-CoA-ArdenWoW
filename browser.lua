@@ -15,11 +15,12 @@ local refloot = pfDB["refloot"]["data"]
 local quests = pfDB["quests"]["data"]
 local zones = pfDB["zones"]["loc"]
 
-local function ShowTooltip()
-  if not this.tooltips then return end
-  GameTooltip_SetDefaultAnchor(GameTooltip, this)
+local function ShowTooltip(self)
+  local owner = self or this
+  if not owner or owner == GameTooltip or not owner.tooltips then return end
+  GameTooltip_SetDefaultAnchor(GameTooltip, owner)
   GameTooltip:ClearLines()
-  for k, v in pairs(this.tooltips) do
+  for k, v in pairs(owner.tooltips) do
     if k == 1 then
       GameTooltip:AddLine(v, 1, 1, 1)
     else
@@ -35,27 +36,29 @@ local function EnableTooltips(frame, tooltips)
   frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local function ResultButtonEnter()
-  this.tex:SetTexture(1,1,1,.1)
+local function ResultButtonEnter(self)
+  local btn = self or this
+  if not btn or btn == GameTooltip then return end
+  if btn.tex then btn.tex:SetTexture(1,1,1,.1) end
 
   -- quest
-  if this.btype == "quests" then
-    pfDatabase:ShowExtendedTooltip(this.id, GameTooltip, this, "ANCHOR_LEFT", -10, -5)
+  if btn.btype == "quests" then
+    pfDatabase:ShowExtendedTooltip(btn.id, GameTooltip, btn, "ANCHOR_LEFT", -10, -5)
 
   -- item
-  elseif this.btype == "items" then
-    GameTooltip:SetOwner(this, "ANCHOR_LEFT", -10, -5)
-    GameTooltip:SetHyperlink("item:" .. this.id .. pfQuestCompat.itemsuffix)
+  elseif btn.btype == "items" then
+    GameTooltip:SetOwner(btn, "ANCHOR_LEFT", -10, -5)
+    GameTooltip:SetHyperlink("item:" .. btn.id .. pfQuestCompat.itemsuffix)
     GameTooltip:Show()
 
   -- units / objects
   else
-    local id = this.id
-    local name = this.name
+    local id = btn.id
+    local name = btn.name
     local maps = {}
-    GameTooltip:SetOwner(this, "ANCHOR_LEFT", -10, -5)
+    GameTooltip:SetOwner(btn, "ANCHOR_LEFT", -10, -5)
     GameTooltip:SetText(name, .3, 1, .8)
-    if this.btype == "units" then
+    if btn.btype == "units" then
       local unitData = units[id]
 
       if unitData and unitData.lvl then
@@ -80,8 +83,8 @@ local function ResultButtonEnter()
       GameTooltip:AddDoubleLine(pfQuest_Loc["Horde"], reactionStringH, 1,1,1, 0,0,0)
     end
     GameTooltip:AddLine("\n" .. pfQuest_Loc["Location"], 1,1,.8)
-    if pfDB[this.btype]["data"][id] and pfDB[this.btype]["data"][id]["coords"] then
-      for _, data in pairs(pfDB[this.btype]["data"][id]["coords"]) do
+    if pfDB[btn.btype]["data"][id] and pfDB[btn.btype]["data"][id]["coords"] then
+      for _, data in pairs(pfDB[btn.btype]["data"][id]["coords"]) do
         maps[data[3]] = maps[data[3]] or { count = 0 }
         maps[data[3]].count = maps[data[3]].count + 1
       end
@@ -590,8 +593,10 @@ pfBrowserIcon:SetScript("OnClick", function()
   end
 end)
 
-pfBrowserIcon:SetScript("OnEnter", function()
-  GameTooltip:SetOwner(this, ANCHOR_BOTTOMLEFT)
+pfBrowserIcon:SetScript("OnEnter", function(self)
+  local owner = self or this
+  if not owner or owner == GameTooltip then return end
+  GameTooltip:SetOwner(owner, "ANCHOR_BOTTOMLEFT")
   GameTooltip:SetText("pfQuest")
   GameTooltip:AddDoubleLine(pfQuest_Loc["Left-Click"], pfQuest_Loc["Open Browser"], 1, 1, 1, 1, 1, 1)
   GameTooltip:AddDoubleLine(pfQuest_Loc["Right-Click"], pfQuest_Loc["Open Configuration"], 1, 1, 1, 1, 1, 1)

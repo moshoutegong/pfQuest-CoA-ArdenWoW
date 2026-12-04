@@ -1,5 +1,24 @@
 # 更新记录（Changelog）
 
+## [v6.9.5-CoA-zhCN.7] - 2026-12-04
+
+### 界面与任务汉化增强
+- **启用并补全 `pfQuest` 插件简体中文界面**（`locales.lua`、`map.lua`）
+  - 适配 `enUS` 客户端：当 `GetLocale()` 无对应语种表时默认启用内置 `zhCN` 界面词库，补齐原版约 20 条缺失的设置项与提示词条（包括设置面板、小地图图标提示、任务日志按钮与世界地图下拉菜单）。
+  - 修复 `map.lua` 中探索触发点在中文界面下硬编码比对 `"Trigger"` 导致不显示“探索”的问题。
+- **修复苍白海岸等新任务进度目标不汉化的问题**（`coa/compat.lua`）
+  - 扩展 `pfCoA.TranslateObjective` 匹配规则，同时兼容中文全角冒号 `：`、半角冒号 `:`、末尾 `(完成)` 后缀及悬浮框 `×数量` 格式，全面生效 `pfCoA.textZh` 中的自定义事件目标翻译（如 `找到十字军`、`焚烧尸体`、`击败圣风新兵`、`照料受伤的士兵`、`发现加尔代恩村` 等）。
+- **新增大地图/追踪栏完成交付提示汉化**（`coa/native_locale.lua`）
+  - Hook `GetQuestLogCompletionText`，自动汉化 DragonUI 大地图右侧任务列表、追踪栏与原生界面中已完成任务的英文交付提示（如 `Report to Lieutenant Frieren`、`Return to ...`、`Speak with ...`）。
+- **新增任务超链接鼠标悬停弹窗汉化**（`coa/native_locale.lua`）
+  - Hook `GameTooltip` / `ItemRefTooltip` 的 `SetHyperlink("quest:...")`，自动将悬停弹窗中的任务标题、目标描述及 `- 要求×数量` 列表替换为中文。
+
+### 问题修复
+- **修复 `browser.lua` 触发 `GameTooltip:SetOwner(): Can't set owner to self` 报错**（`browser.lua`）
+  - 修复 `pfBrowserIcon`（小地图图标）、`ResultButtonEnter` 与 `ShowTooltip` 回调依赖全局 `this` 的 WoW 3.3.5a 兼容性缺陷，改为优先使用参数 `self` 并防御 `owner == GameTooltip`，同时修正 `ANCHOR_BOTTOMLEFT` 漏加引号的问题。
+
+---
+
 ## [v6.9.5-CoA-zhCN.6] - 2026-12-03
 
 > 适配 **Conquest of Azeroth (CoA v1.5.1+)** 与 **ArdenWoW (WoW 3.3.5a)** 服务器。本次所有数据扩展均以非破坏式增量补丁挂载在 `coa/data.xml` 末尾，不改动原有基础库 `db/` 与 `coa/data_01..46.lua`。

@@ -1,7 +1,7 @@
 # pfQuest CoA 中文增强版说明
 
 - **适用版本**：魔兽世界 3.3.5a（Conquest of Azeroth / Project Ascension / ArdenWoW）
-- **当前版本**：`6.9.5-CoA-zhCN.6`
+- **当前版本**：`6.9.5-CoA-zhCN.7`
 - **基础框架**：基于 [Shagu/pfQuest](https://github.com/shagu/pfQuest) 6.9.5 扩展
 
 ## 版本特性

@@ -191,18 +191,27 @@ function pfCoA.TranslateObjective(text)
   local cached = objCache[text]
   if cached ~= nil then return cached end
 
-  local stem, count = string.match(text, "^(.-)(:%s*%d+%s*/%s*%d+)$")
+  -- Match ASCII ":" or UTF-8 full-width "：" (\239\188\154) with optional suffix (e.g. " (完成)"),
+  -- or tooltip multiplier format "×15" (\195\151).
+  local stem, count = string.match(text, "^(.-)(:%s*%d+%s*/%s*%d+.*)$")
+  if not stem then
+    stem, count = string.match(text, "^(.-)(\239\188\154%s*%d+%s*/%s*%d+.*)$")
+  end
+  if not stem then
+    stem, count = string.match(text, "^(.-)(%s*\195\151%s*%d+.*)$")
+  end
   stem, count = stem or text, count or ""
+  local trimmed = string.match(stem, "^%s*(.-)%s*$") or stem
   local out = text
-  local direct = pfCoA.textZh and pfCoA.textZh[string.lower(stem)]
+  local direct = pfCoA.textZh and pfCoA.textZh[string.lower(trimmed)]
   if direct then
     out = direct .. count
   else
-    local raw = string.gsub(stem, " slain$", "")
+    local raw = string.gsub(trimmed, "%s+[Ss]lain$", "")
     for k = 1, #OBJ_KINDS do
       local kind = OBJ_KINDS[k]
       local idx = nameIndex[kind]
-      local matches = idx and (idx[stem] or idx[raw])
+      local matches = idx and (idx[trimmed] or idx[raw])
       if matches then
         local zhTbl = pfDB[kind].zhCN
         if type(matches) == "number" then

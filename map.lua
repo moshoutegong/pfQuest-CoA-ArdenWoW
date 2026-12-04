@@ -311,7 +311,7 @@ function pfMap:ShowTooltip(meta, tooltip)
 
       if not catchFallback and meta["spawn"] and not meta["texture"] then
         catchFallback = true
-        tooltip:AddLine("|cffaaaaaa- |r" .. (meta["spawntype"] and meta["spawntype"] == "Trigger" and pfQuest_Loc["Explore"] or meta["spawn"]), .7,.7,.7)
+        tooltip:AddLine("|cffaaaaaa- |r" .. (meta["spawntype"] and (meta["spawntype"] == "Trigger" or meta["spawntype"] == pfQuest_Loc["Trigger"]) and pfQuest_Loc["Explore"] or meta["spawn"]), .7,.7,.7)
       end
 
       if not catchFallback and meta["texture"] and meta["qlvl"] then

@@ -101,6 +101,78 @@ if type(GetQuestLogQuestText) == "function" then
   end
 end
 
+-- Completion / turn-in line used by World Map quest list (DragonUI / Blizzard)
+-- and Objective Tracker (e.g. "Report to Lieutenant Frieren", "Return to ...").
+local function translateCompletionText(questID, text)
+  if not isStillEnglish(text) then return text end
+  local trimmed = string.match(text, "^%s*(.-)%s*$") or text
+  local lower = string.lower(string.gsub(trimmed, "%.+$", ""))
+  if pfCoA and pfCoA.textZh and pfCoA.textZh[lower] then
+    return pfCoA.textZh[lower]
+  end
+
+  local qdata = questID and pfDB and pfDB.quests and pfDB.quests.data and pfDB.quests.data[questID]
+  local zh = zhQuest(questID)
+  -- For pure talk/delivery quests (no kill/collect/object objectives), zh.O is the exact turn-in line.
+  local hasObj = qdata and qdata["obj"] and (
+    (qdata["obj"]["U"] and next(qdata["obj"]["U"])) or
+    (qdata["obj"]["O"] and next(qdata["obj"]["O"])) or
+    (qdata["obj"]["I"] and next(qdata["obj"]["I"])) or
+    (qdata["obj"]["A"] and next(qdata["obj"]["A"]))
+  )
+  if zh and zh.O and not hasObj then
+    return formatQuestText(zh.O)
+  end
+
+  -- Otherwise resolve the quest ender NPC/Object Chinese name from pfDB.
+  local enderName
+  if qdata and qdata["end"] then
+    if qdata["end"]["U"] and qdata["end"]["U"][1] then
+      enderName = chineseName("units", qdata["end"]["U"][1])
+    elseif qdata["end"]["O"] and qdata["end"]["O"][1] then
+      enderName = chineseName("objects", qdata["end"]["O"][1])
+    end
+  end
+  if not enderName then
+    local who = string.match(trimmed, "^[Rr]eport to ([^%.,]+)")
+      or string.match(trimmed, "^[Rr]eturn to ([^%.,]+)")
+      or string.match(trimmed, "^[Ss]peak with ([^%.,]+)")
+      or string.match(trimmed, "^[Tt]alk to ([^%.,]+)")
+      or string.match(trimmed, "^[Pp]resent yourself before ([^%.,]+)")
+    if who then
+      who = string.gsub(who, "%s+in%s+.*$", "")
+      who = string.gsub(who, "%s+at%s+.*$", "")
+      local tr = translateName("units", who)
+      if tr and tr ~= who then enderName = tr end
+    end
+  end
+  if enderName then
+    if string.find(lower, "^report to ") or string.find(lower, "^present yourself ") then
+      return "向" .. enderName .. "报到。"
+    elseif string.find(lower, "^speak with ") or string.find(lower, "^talk to ") then
+      return "与" .. enderName .. "交谈。"
+    else
+      return "返回" .. enderName .. "处交付任务。"
+    end
+  end
+  if zh and zh.O then return formatQuestText(zh.O) end
+  return text
+end
+
+if type(GetQuestLogCompletionText) == "function" then
+  local original = GetQuestLogCompletionText
+  GetQuestLogCompletionText = function(index)
+    local text = original(index)
+    if text and text ~= "" and isStillEnglish(text) then
+      local logIndex = tonumber(index) or (GetQuestLogSelection and GetQuestLogSelection())
+      local questID = logIndex and logIndex > 0 and type(rawGetQuestLogTitle) == "function"
+        and tonumber((select(9, rawGetQuestLogTitle(logIndex)))) or nil
+      text = translateCompletionText(questID, text)
+    end
+    return text
+  end
+end
+
 -- Objective tracker: for quests without counter objectives it shows a server line
 -- such as "Report to ... in Tanaris." that no getter translates (the quest text
 -- API is already Chinese here, yet this line is a different, English sentence).
@@ -253,11 +325,46 @@ local function translateUnitTooltip(tooltip)
   if name then setDisplayText(_G[name .. "TextLeft1"], translated) end
 end
 
+local function translateQuestTooltip(tooltip, link)
+  if not tooltip or type(link) ~= "string" then return end
+  local qid = tonumber(string.match(link, "quest:(%d+)"))
+  if not qid then return end
+  local name = tooltip.GetName and tooltip:GetName()
+  if not name then return end
+  local zh = zhQuest(qid)
+  local numLines = tooltip.NumLines and tooltip:NumLines() or 0
+  local replacedBody = false
+  for i = 1, numLines do
+    local fs = _G[name .. "TextLeft" .. i]
+    local text = fs and fs.GetText and fs:GetText()
+    if text and text ~= "" then
+      if i == 1 and zh and zh.T and isStillEnglish(text) then
+        setDisplayText(fs, zh.T)
+      elseif i > 1 then
+        local bullet, rest = string.match(text, "^(%s*%-%s*)(.+)$")
+        if bullet and rest and pfCoA and type(pfCoA.TranslateObjective) == "function" then
+          local tr = pfCoA.TranslateObjective(rest)
+          if tr and tr ~= rest then
+            setDisplayText(fs, bullet .. tr)
+          end
+        elseif isStillEnglish(text) and not replacedBody and zh and zh.O then
+          setDisplayText(fs, formatQuestText(zh.O))
+          replacedBody = true
+        end
+      end
+    end
+  end
+  if tooltip.Show then tooltip:Show() end
+end
+
 for _, name in ipairs({"GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ShoppingTooltip3"}) do
   local tooltip = _G[name]
   if tooltip and type(tooltip.HookScript) == "function" then
     tooltip:HookScript("OnTooltipSetItem", translateItemTooltip)
     if name == "GameTooltip" then tooltip:HookScript("OnTooltipSetUnit", translateUnitTooltip) end
+  end
+  if tooltip and type(hooksecurefunc) == "function" and (name == "GameTooltip" or name == "ItemRefTooltip") then
+    hooksecurefunc(tooltip, "SetHyperlink", translateQuestTooltip)
   end
 end
 
