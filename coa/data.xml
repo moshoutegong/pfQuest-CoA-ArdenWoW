@@ -52,6 +52,9 @@
   <Include file="data_arden_curated.lua"/>
   <Include file="data_arden_locale.lua"/>
   <Include file="data_arden_objpins.lua"/>
+  <Include file="data_arden_npcs_01.lua"/>
+  <Include file="data_arden_npcs_02.lua"/>
+  <Include file="data_arden_npcs_03.lua"/>
   <Include file="data_local_custom.lua"/>
   <Include file="data_local_custom_locale.lua"/>
 </Ui>

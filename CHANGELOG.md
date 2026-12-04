@@ -1,5 +1,15 @@
 # 更新记录（Changelog）
 
+## [v6.9.5-CoA-zhCN.8] - 2026-12-04
+
+### 全量 NPC / 怪物中文词库补全
+- **新增 ArdenWoW 全量 NPC/怪物中文名补丁**（`coa/data_arden_npcs_01.lua` ～ `03.lua`、`coa/data.xml`）
+  - 基于 ArdenWoW 官网数据库深度同步（39,745 / 39,797，覆盖率 99.87%），排除服务器不可见触发器/Dummy/测试占位后，以非破坏式增量方式新增 **19,911 条**真实 NPC、怪物、首领与召唤物/宠物中英文词条，**0 覆盖**既有中文译名。
+  - 补全后 `pfQuest` 内置中文 NPC/怪物总数达到 **37,436 条**，通过 `HM_pfQuest:GetUnitCN` / `UnitToCN` 的 O(1) 哈希倒排索引向 [DragonUI-Arden](https://github.com/moshoutegong/DragonUI-Arden) 姓名板与黑猫汉化统一供数，确保地图标点、任务追踪、鼠标提示与头顶血条译名 100% 一致。
+  - 仅写入 `pfDB["units"]["enUS"]` / `zhCN` 字符串并同步清空对应 `-tbc` 遮蔽键位，**不写入 `pfDB["units"]["data"]`**，避免增加地图标点扫描与运行期帧率开销；总计拆分为 3 个独立文件（共 0.92 MB，无临时子表直写，UTF-8 无 BOM）。
+
+---
+
 ## [v6.9.5-CoA-zhCN.7] - 2026-12-04
 
 ### 界面与任务汉化增强

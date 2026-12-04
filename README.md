@@ -2,8 +2,9 @@
 
 基于 [Shagu/pfQuest](https://github.com/shagu/pfQuest) 深度定制的 **Conquest of Azeroth (CoA v1.5.1+)** / **ArdenWoW** 专用任务地图与中文数据库插件（WoW 3.3.5a）。
 
-- **当前版本**：`6.9.5-CoA-zhCN.7`
+- **当前版本**：`6.9.5-CoA-zhCN.8`
 - **内置任务总量**：`10,320` 条（覆盖经典旧世、TBC、WLK、Project Ascension、CoA 21 职业及苍白疆域等新地图）
+- **内置中文 NPC/怪物词库**：`37,436` 条（覆盖 ArdenWoW 官网 99.87% 真实可玩单位，通过 `HM_pfQuest` 接口统一供 DragonUI 姓名板与外部汉化插件复用）
 - **更新记录**：见 [CHANGELOG.md](./CHANGELOG.md) 与 [CoA汉化增强版说明.md](./CoA汉化增强版说明.md)
 
 ## 主要特性

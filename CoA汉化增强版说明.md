@@ -1,14 +1,14 @@
 # pfQuest CoA 中文增强版说明
 
 - **适用版本**：魔兽世界 3.3.5a（Conquest of Azeroth / Project Ascension / ArdenWoW）
-- **当前版本**：`6.9.5-CoA-zhCN.7`
+- **当前版本**：`6.9.5-CoA-zhCN.8`
 - **基础框架**：基于 [Shagu/pfQuest](https://github.com/shagu/pfQuest) 6.9.5 扩展
 
 ## 版本特性
 
 1. **CoA v1.5.1+ 与 ArdenWoW 数据库集成**
    - 整合经典旧世、TBC、WLK、Project Ascension 与 CoA 自定义数据（优先级 `CoA > Ascension > WotLK`），无需同时安装 Questie-X 即可独立使用。
-   - 已收录 **10,320 条**任务，支持苍白疆域（Pale Reach）、德鲁克萨（Druk'Thar）、丹卡扎德（Dun Kazad）等新增区域地图映射与小地图比例尺。
+   - 已收录 **10,320 条**任务与 **37,436 条**中文 NPC/怪物词条（覆盖 ArdenWoW 官网 99.87% 真实可玩单位），支持苍白疆域（Pale Reach）、德鲁克萨（Druk'Thar）、丹卡扎德（Dun Kazad）等新增区域地图映射与小地图比例尺。
    - 精选补录 ArdenWoW 线上可接任务，并基于真实坐标为新增区域及飞升任务补充目标怪物与物件标点。
 
 2. **英文服务端中文显示**
