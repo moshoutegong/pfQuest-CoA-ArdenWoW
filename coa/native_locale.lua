@@ -386,24 +386,52 @@ for _, name in ipairs({"GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "Sho
   end
 end
 
-local function translateUnitFrame(unit, fontStringName)
-  if not unit or not _G[fontStringName] then return end
+local UNIT_FRAME_TOKENS = {
+  target = true,
+  focus = true,
+  targettarget = true,
+  focustarget = true,
+  boss1 = true,
+  boss2 = true,
+  boss3 = true,
+  boss4 = true,
+}
+
+local function translateUnitFrameObject(unit, fontString)
+  if not unit or not fontString then return end
   if type(UnitExists) == "function" and not UnitExists(unit) then return end
   local translated = unitChineseName(unit)
-  if translated then setDisplayText(_G[fontStringName], translated) end
+  if translated then setDisplayText(fontString, translated) end
+end
+
+local function translateUnitFrame(unit, fontStringName, fallbackName)
+  local fs = _G[fontStringName] or (fallbackName and _G[fallbackName])
+  if fs then translateUnitFrameObject(unit, fs) end
 end
 
 local function updateNativeNames()
-  translateUnitFrame("target", "TargetFrameTextureFrameNameText")
-  translateUnitFrame("focus", "FocusFrameTextureFrameNameText")
-  translateUnitFrame("targettarget", "TargetFrameToTTextureFrameNameText")
-  translateUnitFrame("focustarget", "FocusFrameToTTextureFrameNameText")
+  translateUnitFrame("target", "TargetFrameTextureFrameName", "TargetFrameTextureFrameNameText")
+  translateUnitFrame("focus", "FocusFrameTextureFrameName", "FocusFrameTextureFrameNameText")
+  translateUnitFrame("targettarget", "TargetFrameToTTextureFrameName", "TargetFrameToTTextureFrameNameText")
+  translateUnitFrame("focustarget", "FocusFrameToTTextureFrameName", "FocusFrameToTTextureFrameNameText")
+  for i = 1, 4 do
+    translateUnitFrame("boss" .. i, "Boss" .. i .. "TargetFrameTextureFrameName")
+  end
 
   local npcName = unitChineseName("npc")
   if npcName then
     setDisplayText(_G.QuestFrameNpcNameText, npcName)
     setDisplayText(_G.GossipFrameNpcNameText, npcName)
   end
+end
+
+-- Safe post-hook: only updates FontString display text (never protected frame state).
+if type(hooksecurefunc) == "function" and type(UnitFrame_Update) == "function" then
+  hooksecurefunc("UnitFrame_Update", function(self)
+    if type(self) ~= "table" or not self.unit or not self.name then return end
+    if not UNIT_FRAME_TOKENS[self.unit] then return end
+    translateUnitFrameObject(self.unit, self.name)
+  end)
 end
 
 local timer = CreateFrame("Frame")
@@ -424,13 +452,18 @@ end
 local events = CreateFrame("Frame")
 for _, event in ipairs({
   "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "UNIT_NAME_UPDATE",
+  "INSTANCE_ENCOUNTER_ENGAGE_UNIT",
   "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW"
 }) do
   events:RegisterEvent(event)
 end
 events:SetScript("OnEvent", queueNativeUpdate)
 
-pfCoA.nativeLocale = { version = 1, update = updateNativeNames }
+pfCoA.nativeLocale = {
+  version = 2,
+  update = updateNativeNames,
+  unitChineseName = unitChineseName,
+}
 SLASH_PFCOANATIVECN1 = "/pfcoacn"
 SlashCmdList = SlashCmdList or {}
 SlashCmdList.PFCOANATIVECN = function()

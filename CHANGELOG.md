@@ -1,5 +1,16 @@
 # 更新记录（Changelog）
 
+## [v6.9.5-CoA-zhCN.9] - 2026-12-04
+
+### 单位头像框中文显示修复
+- **修复目标/焦点/目标的目标/焦点的目标与 Boss 头像框仍显示英文的问题**（`coa/native_locale.lua`）
+  - 修正 WoW 3.3.5a 原生头像框名字控件名（由错误的 `TargetFrameTextureFrameNameText` 等改为实际的 `TargetFrameTextureFrameName`、`FocusFrameTextureFrameName`、`TargetFrameToTTextureFrameName`、`FocusFrameToTTextureFrameName`），同时兼容旧名兜底。
+  - 新增 `Boss1TargetFrameTextureFrameName` ～ `Boss4TargetFrameTextureFrameName` 汉化并监听 `INSTANCE_ENCOUNTER_ENGAGE_UNIT`。
+  - 增加安全 `hooksecurefunc("UnitFrame_Update", ...)` 钩子（仅改 FontString 文本、零污染），切目标同帧显示中文且不再被刷新回滚英文。
+  - 暴露 `pfCoA.nativeLocale.unitChineseName` 接口供 [DragonUI-Arden](https://github.com/moshoutegong/DragonUI-Arden) 独立 ToT 框与 Boss 框直接复用。
+
+---
+
 ## [v6.9.5-CoA-zhCN.8] - 2026-12-04
 
 ### 全量 NPC / 怪物中文词库补全
