@@ -44,22 +44,8 @@ if type(GetQuestLogTitle) == "function" then
   end
 end
 
--- Objectives retain counters and all non-name text.
-if type(GetQuestLogLeaderBoard) == "function" then
-  local original = GetQuestLogLeaderBoard
-  GetQuestLogLeaderBoard = function(objIndex, questIndex)
-    local text, objType, finished = original(objIndex, questIndex)
-    if text and pfCoA and type(pfCoA.TranslateObjective) == "function" then
-      text = pfCoA.TranslateObjective(text) or text
-    end
-    return text, objType, finished
-  end
-end
-
--- Quest text (description, objective summary). The objective tracker shows this
--- summary for quests without counter objectives ("Report to ..."), so translate it
--- like titles and objectives. pfQuest identifies quests by the English text: it
--- reads the untranslated original through pfCoA.GetQuestLogQuestTextEN.
+-- Quest text helpers (defined before GetQuestLogLeaderBoard so counter-less
+-- completion/log objective lines can fall back to the quest's zhCN objective).
 local function formatQuestText(text)
   if type(text) ~= "string" then return text end
   if pfDatabase and pfDatabase.FormatQuestText then
@@ -76,6 +62,34 @@ end
 local function zhQuest(questID)
   local zh = questID and pfDB and pfDB.quests and pfDB.quests.zhCN and pfDB.quests.zhCN[questID]
   return type(zh) == "table" and zh or nil
+end
+
+-- Objectives retain counters and all non-name text.
+if type(GetQuestLogLeaderBoard) == "function" then
+  local original = GetQuestLogLeaderBoard
+  GetQuestLogLeaderBoard = function(objIndex, questIndex)
+    local text, objType, finished = original(objIndex, questIndex)
+    if text and pfCoA and type(pfCoA.TranslateObjective) == "function" then
+      local translated = pfCoA.TranslateObjective(text)
+      if translated and translated ~= text then
+        text = translated
+      else
+        local body, suffix = string.match(text, "^(.-)(%s*%([^()]+%)%s*)$")
+        body, suffix = body or text, suffix or ""
+        local hasCounter = string.find(body, ":%s*%d+%s*/%s*%d+") or string.find(body, "\239\188\154%s*%d+%s*/%s*%d+")
+        if not hasCounter and isStillEnglish(body) then
+          local logIndex = tonumber(questIndex) or (GetQuestLogSelection and GetQuestLogSelection())
+          local questID = logIndex and logIndex > 0 and type(rawGetQuestLogTitle) == "function"
+            and tonumber((select(9, rawGetQuestLogTitle(logIndex)))) or nil
+          local zh = zhQuest(questID)
+          if zh and zh.O then
+            text = formatQuestText(zh.O) .. suffix
+          end
+        end
+      end
+    end
+    return text, objType, finished
+  end
 end
 
 if type(GetQuestLogQuestText) == "function" then

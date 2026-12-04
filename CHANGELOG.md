@@ -6,8 +6,10 @@
 - **启用并补全 `pfQuest` 插件简体中文界面**（`locales.lua`、`map.lua`）
   - 适配 `enUS` 客户端：当 `GetLocale()` 无对应语种表时默认启用内置 `zhCN` 界面词库，补齐原版约 20 条缺失的设置项与提示词条（包括设置面板、小地图图标提示、任务日志按钮与世界地图下拉菜单）。
   - 修复 `map.lua` 中探索触发点在中文界面下硬编码比对 `"Trigger"` 导致不显示“探索”的问题。
-- **修复苍白海岸等新任务进度目标不汉化的问题**（`coa/compat.lua`）
+- **修复苍白海岸等新任务进度目标不汉化的问题**（`coa/compat.lua`、`coa/native_locale.lua`、`coa/data_arden_locale.lua`）
   - 扩展 `pfCoA.TranslateObjective` 匹配规则，同时兼容中文全角冒号 `：`、半角冒号 `:`、末尾 `(完成)` 后缀及悬浮框 `×数量` 格式，全面生效 `pfCoA.textZh` 中的自定义事件目标翻译（如 `找到十字军`、`焚烧尸体`、`击败圣风新兵`、`照料受伤的士兵`、`发现加尔代恩村` 等）。
+  - 补齐无计数器完成句目标行（如 `Travel to Kharanos ... (完成)`、`Return to Aralia ... (完成)`）自动回退对应任务中文目标的逻辑。
+  - 补充 20 条常见战场/竞技场/地下城日常目标短语中文（如 `Victory in Battleground` → `战场获胜`）。
 - **新增大地图/追踪栏完成交付提示汉化**（`coa/native_locale.lua`）
   - Hook `GetQuestLogCompletionText`，自动汉化 DragonUI 大地图右侧任务列表、追踪栏与原生界面中已完成任务的英文交付提示（如 `Report to Lieutenant Frieren`、`Return to ...`、`Speak with ...`）。
 - **新增任务超链接鼠标悬停弹窗汉化**（`coa/native_locale.lua`）

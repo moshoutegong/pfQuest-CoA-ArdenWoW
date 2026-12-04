@@ -381,3 +381,31 @@ pfDB["items"]["enUS"][990900]="Bilgewhizzle's Order"; if pfDB["items"]["enUS-tbc
 pfDB["items"]["zhCN"][990900]="比尔格维兹尔的订单"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][990900]=nil end
 pfDB["items"]["enUS"][9200813]="Living Sand"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][9200813]=nil end
 pfDB["items"]["zhCN"][9200813]="活化流沙"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][9200813]=nil end
+
+-- Common PvP / Battleground / Dungeon daily objective phrases (fill-gaps only)
+pfCoA.textZh = pfCoA.textZh or {}
+local extraTextZh = {
+  ["victory in battleground"] = "战场获胜",
+  ["battleground victory"] = "战场获胜",
+  ["battlegrounds won"] = "赢得战场",
+  ["victory in warsong gulch"] = "战歌峡谷获胜",
+  ["victory in arathi basin"] = "阿拉希盆地获胜",
+  ["victory in alterac valley"] = "奥特兰克山谷获胜",
+  ["victory in eye of the storm"] = "风暴之眼获胜",
+  ["victory in strand of the ancients"] = "远古海滩获胜",
+  ["victory in isle of conquest"] = "征服之岛获胜",
+  ["victory in wintergrasp"] = "冬拥湖获胜",
+  ["victory in twin peaks"] = "双子峰获胜",
+  ["victory in arena"] = "竞技场获胜",
+  ["arena victory"] = "竞技场获胜",
+  ["arena matches won"] = "赢得竞技场比赛",
+  ["honorable kills"] = "荣誉击杀",
+  ["enemy players slain"] = "击杀敌对玩家",
+  ["players slain"] = "击杀玩家",
+  ["dungeon completed"] = "完成地下城",
+  ["random dungeon completed"] = "完成随机地下城",
+  ["heroic dungeon completed"] = "完成英雄地下城",
+}
+for k, v in pairs(extraTextZh) do
+  if not pfCoA.textZh[k] then pfCoA.textZh[k] = v end
+end
