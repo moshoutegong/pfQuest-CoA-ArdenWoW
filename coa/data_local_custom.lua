@@ -9,3 +9,217 @@ local function upsertData(kind, id, patch)
   if pfDB[kind]["data-tbc"] then pfDB[kind]["data-tbc"][id] = nil end
 end
 
+upsertData("quests",18065,{["lvl"]=60})
+pfCoA.imported[18065]=true; pfCoA.friendText[18065]=true
+upsertData("quests",77877,{["lvl"]=60})
+pfCoA.imported[77877]=true; pfCoA.friendText[77877]=true
+upsertData("quests",80954,{["lvl"]=-1,["end"]={["U"]={178081}}})
+pfCoA.imported[80954]=true; pfCoA.friendText[80954]=true
+upsertData("quests",80955,{["lvl"]=-1,["end"]={["U"]={178081}}})
+pfCoA.imported[80955]=true; pfCoA.friendText[80955]=true
+upsertData("quests",80956,{["lvl"]=-1,["end"]={["U"]={178081}}})
+pfCoA.imported[80956]=true; pfCoA.friendText[80956]=true
+upsertData("quests",81247,{["lvl"]=70})
+pfCoA.imported[81247]=true; pfCoA.friendText[81247]=true
+upsertData("quests",81248,{["lvl"]=70})
+pfCoA.imported[81248]=true; pfCoA.friendText[81248]=true
+upsertData("quests",81249,{["lvl"]=70})
+pfCoA.imported[81249]=true; pfCoA.friendText[81249]=true
+upsertData("quests",81255,{["lvl"]=-1})
+pfCoA.imported[81255]=true; pfCoA.friendText[81255]=true
+upsertData("quests",100077,{["lvl"]=60})
+pfCoA.imported[100077]=true; pfCoA.friendText[100077]=true
+upsertData("quests",100078,{["lvl"]=60})
+pfCoA.imported[100078]=true; pfCoA.friendText[100078]=true
+upsertData("quests",100080,{["lvl"]=60,["obj"]={["U"]={6109,12397,14890}}})
+pfCoA.imported[100080]=true; pfCoA.friendText[100080]=true
+upsertData("quests",170010,{["lvl"]=60,["obj"]={["U"]={14471}}})
+pfCoA.imported[170010]=true; pfCoA.friendText[170010]=true
+upsertData("quests",170011,{["lvl"]=60,["obj"]={["U"]={6109}}})
+pfCoA.imported[170011]=true; pfCoA.friendText[170011]=true
+upsertData("quests",170012,{["lvl"]=60,["obj"]={["U"]={12397}}})
+pfCoA.imported[170012]=true; pfCoA.friendText[170012]=true
+upsertData("quests",170013,{["lvl"]=60})
+pfCoA.imported[170013]=true; pfCoA.friendText[170013]=true
+upsertData("quests",170014,{["lvl"]=60})
+pfCoA.imported[170014]=true; pfCoA.friendText[170014]=true
+upsertData("quests",170015,{["lvl"]=60,["obj"]={["U"]={14890}}})
+pfCoA.imported[170015]=true; pfCoA.friendText[170015]=true
+upsertData("quests",580181,{["lvl"]=-1})
+pfCoA.imported[580181]=true; pfCoA.friendText[580181]=true
+upsertData("quests",967368,{["lvl"]=60})
+pfCoA.imported[967368]=true; pfCoA.friendText[967368]=true
+upsertData("quests",967369,{["lvl"]=60})
+pfCoA.imported[967369]=true; pfCoA.friendText[967369]=true
+upsertData("quests",967370,{["lvl"]=60})
+pfCoA.imported[967370]=true; pfCoA.friendText[967370]=true
+upsertData("quests",967373,{["lvl"]=60})
+pfCoA.imported[967373]=true; pfCoA.friendText[967373]=true
+upsertData("quests",967374,{["lvl"]=60})
+pfCoA.imported[967374]=true; pfCoA.friendText[967374]=true
+upsertData("quests",967375,{["lvl"]=60})
+pfCoA.imported[967375]=true; pfCoA.friendText[967375]=true
+upsertData("quests",967376,{["lvl"]=60})
+pfCoA.imported[967376]=true; pfCoA.friendText[967376]=true
+upsertData("quests",967377,{["lvl"]=60})
+pfCoA.imported[967377]=true; pfCoA.friendText[967377]=true
+upsertData("quests",967378,{["lvl"]=60})
+pfCoA.imported[967378]=true; pfCoA.friendText[967378]=true
+upsertData("quests",967379,{["lvl"]=60})
+pfCoA.imported[967379]=true; pfCoA.friendText[967379]=true
+upsertData("quests",967380,{["lvl"]=60})
+pfCoA.imported[967380]=true; pfCoA.friendText[967380]=true
+upsertData("quests",967381,{["lvl"]=60})
+pfCoA.imported[967381]=true; pfCoA.friendText[967381]=true
+upsertData("quests",967382,{["lvl"]=60})
+pfCoA.imported[967382]=true; pfCoA.friendText[967382]=true
+upsertData("quests",967383,{["lvl"]=60})
+pfCoA.imported[967383]=true; pfCoA.friendText[967383]=true
+upsertData("quests",967384,{["lvl"]=60})
+pfCoA.imported[967384]=true; pfCoA.friendText[967384]=true
+upsertData("quests",967385,{["lvl"]=60})
+pfCoA.imported[967385]=true; pfCoA.friendText[967385]=true
+upsertData("quests",967386,{["lvl"]=60})
+pfCoA.imported[967386]=true; pfCoA.friendText[967386]=true
+upsertData("quests",967387,{["lvl"]=60})
+pfCoA.imported[967387]=true; pfCoA.friendText[967387]=true
+upsertData("quests",967388,{["lvl"]=60})
+pfCoA.imported[967388]=true; pfCoA.friendText[967388]=true
+upsertData("quests",967389,{["lvl"]=60})
+pfCoA.imported[967389]=true; pfCoA.friendText[967389]=true
+upsertData("quests",967399,{["lvl"]=60})
+pfCoA.imported[967399]=true; pfCoA.friendText[967399]=true
+upsertData("quests",967400,{["lvl"]=60})
+pfCoA.imported[967400]=true; pfCoA.friendText[967400]=true
+upsertData("quests",967401,{["lvl"]=60})
+pfCoA.imported[967401]=true; pfCoA.friendText[967401]=true
+upsertData("quests",967402,{["lvl"]=60})
+pfCoA.imported[967402]=true; pfCoA.friendText[967402]=true
+upsertData("quests",967403,{["lvl"]=60})
+pfCoA.imported[967403]=true; pfCoA.friendText[967403]=true
+upsertData("quests",967404,{["lvl"]=60})
+pfCoA.imported[967404]=true; pfCoA.friendText[967404]=true
+upsertData("quests",967414,{["lvl"]=60})
+pfCoA.imported[967414]=true; pfCoA.friendText[967414]=true
+upsertData("quests",967415,{["lvl"]=60})
+pfCoA.imported[967415]=true; pfCoA.friendText[967415]=true
+upsertData("quests",967416,{["lvl"]=60})
+pfCoA.imported[967416]=true; pfCoA.friendText[967416]=true
+upsertData("quests",967417,{["lvl"]=60})
+pfCoA.imported[967417]=true; pfCoA.friendText[967417]=true
+upsertData("quests",967418,{["lvl"]=60})
+pfCoA.imported[967418]=true; pfCoA.friendText[967418]=true
+upsertData("quests",967419,{["lvl"]=60})
+pfCoA.imported[967419]=true; pfCoA.friendText[967419]=true
+upsertData("quests",967420,{["lvl"]=60})
+pfCoA.imported[967420]=true; pfCoA.friendText[967420]=true
+upsertData("quests",967421,{["lvl"]=60})
+pfCoA.imported[967421]=true; pfCoA.friendText[967421]=true
+upsertData("quests",967422,{["lvl"]=60})
+pfCoA.imported[967422]=true; pfCoA.friendText[967422]=true
+upsertData("quests",967423,{["lvl"]=60})
+pfCoA.imported[967423]=true; pfCoA.friendText[967423]=true
+upsertData("quests",967424,{["lvl"]=60})
+pfCoA.imported[967424]=true; pfCoA.friendText[967424]=true
+upsertData("quests",967425,{["lvl"]=60})
+pfCoA.imported[967425]=true; pfCoA.friendText[967425]=true
+upsertData("quests",967426,{["lvl"]=60})
+pfCoA.imported[967426]=true; pfCoA.friendText[967426]=true
+upsertData("quests",967427,{["lvl"]=60})
+pfCoA.imported[967427]=true; pfCoA.friendText[967427]=true
+upsertData("quests",967428,{["lvl"]=60})
+pfCoA.imported[967428]=true; pfCoA.friendText[967428]=true
+upsertData("quests",967429,{["lvl"]=60})
+pfCoA.imported[967429]=true; pfCoA.friendText[967429]=true
+upsertData("quests",967430,{["lvl"]=60})
+pfCoA.imported[967430]=true; pfCoA.friendText[967430]=true
+upsertData("quests",967431,{["lvl"]=60})
+pfCoA.imported[967431]=true; pfCoA.friendText[967431]=true
+upsertData("quests",967432,{["lvl"]=60})
+pfCoA.imported[967432]=true; pfCoA.friendText[967432]=true
+upsertData("quests",967433,{["lvl"]=60})
+pfCoA.imported[967433]=true; pfCoA.friendText[967433]=true
+upsertData("quests",967434,{["lvl"]=60})
+pfCoA.imported[967434]=true; pfCoA.friendText[967434]=true
+upsertData("quests",967435,{["lvl"]=60})
+pfCoA.imported[967435]=true; pfCoA.friendText[967435]=true
+upsertData("quests",967437,{["lvl"]=60})
+pfCoA.imported[967437]=true; pfCoA.friendText[967437]=true
+upsertData("quests",967438,{["lvl"]=60})
+pfCoA.imported[967438]=true; pfCoA.friendText[967438]=true
+upsertData("quests",967439,{["lvl"]=60})
+pfCoA.imported[967439]=true; pfCoA.friendText[967439]=true
+upsertData("quests",967440,{["lvl"]=60})
+pfCoA.imported[967440]=true; pfCoA.friendText[967440]=true
+upsertData("quests",1005030,{["lvl"]=70,["obj"]={["I"]={2770}}})
+pfCoA.imported[1005030]=true; pfCoA.friendText[1005030]=true
+upsertData("quests",1005053,{["lvl"]=-1,["obj"]={["I"]={3575}}})
+pfCoA.imported[1005053]=true; pfCoA.friendText[1005053]=true
+upsertData("quests",1005109,{["lvl"]=70,["obj"]={["I"]={2453}}})
+pfCoA.imported[1005109]=true; pfCoA.friendText[1005109]=true
+upsertData("quests",1005161,{["lvl"]=-1,["obj"]={["I"]={4234}}})
+pfCoA.imported[1005161]=true; pfCoA.friendText[1005161]=true
+upsertData("quests",1005177,{["lvl"]=70,["obj"]={["I"]={8167}}})
+pfCoA.imported[1005177]=true; pfCoA.friendText[1005177]=true
+upsertData("quests",1005265,{["lvl"]=60,["obj"]={["I"]={1005011}}})
+pfCoA.imported[1005265]=true; pfCoA.friendText[1005265]=true
+upsertData("quests",1005266,{["lvl"]=60,["obj"]={["I"]={1005012}}})
+pfCoA.imported[1005266]=true; pfCoA.friendText[1005266]=true
+upsertData("quests",1005300,{["lvl"]=60})
+pfCoA.imported[1005300]=true; pfCoA.friendText[1005300]=true
+upsertData("quests",1005309,{["lvl"]=-1,["obj"]={["I"]={3389}}})
+pfCoA.imported[1005309]=true; pfCoA.friendText[1005309]=true
+upsertData("quests",1005318,{["lvl"]=-1,["obj"]={["I"]={6372}}})
+pfCoA.imported[1005318]=true; pfCoA.friendText[1005318]=true
+upsertData("quests",1005327,{["lvl"]=-1,["obj"]={["I"]={9179}}})
+pfCoA.imported[1005327]=true; pfCoA.friendText[1005327]=true
+upsertData("quests",1005345,{["lvl"]=-1,["obj"]={["I"]={2863}}})
+pfCoA.imported[1005345]=true; pfCoA.friendText[1005345]=true
+upsertData("quests",1005348,{["lvl"]=-1,["obj"]={["I"]={2866}}})
+pfCoA.imported[1005348]=true; pfCoA.friendText[1005348]=true
+upsertData("quests",1005352,{["lvl"]=-1,["obj"]={["I"]={2845}}})
+pfCoA.imported[1005352]=true; pfCoA.friendText[1005352]=true
+upsertData("quests",1005359,{["lvl"]=-1,["obj"]={["I"]={3487}}})
+pfCoA.imported[1005359]=true; pfCoA.friendText[1005359]=true
+upsertData("quests",1005418,{["lvl"]=-1,["obj"]={["I"]={4363}}})
+pfCoA.imported[1005418]=true; pfCoA.friendText[1005418]=true
+upsertData("quests",1005423,{["lvl"]=-1,["obj"]={["I"]={4368}}})
+pfCoA.imported[1005423]=true; pfCoA.friendText[1005423]=true
+upsertData("quests",1005425,{["lvl"]=-1,["obj"]={["I"]={4370}}})
+pfCoA.imported[1005425]=true; pfCoA.friendText[1005425]=true
+upsertData("quests",1005435,{["lvl"]=-1,["obj"]={["I"]={4384}}})
+pfCoA.imported[1005435]=true; pfCoA.friendText[1005435]=true
+upsertData("quests",1005443,{["lvl"]=-1,["obj"]={["I"]={4404}}})
+pfCoA.imported[1005443]=true; pfCoA.friendText[1005443]=true
+upsertData("quests",1005457,{["lvl"]=-1,["obj"]={["I"]={10508}}})
+pfCoA.imported[1005457]=true; pfCoA.friendText[1005457]=true
+upsertData("quests",1005549,{["lvl"]=-1,["obj"]={["I"]={2569}}})
+pfCoA.imported[1005549]=true; pfCoA.friendText[1005549]=true
+upsertData("quests",1005552,{["lvl"]=-1,["obj"]={["I"]={2577}}})
+pfCoA.imported[1005552]=true; pfCoA.friendText[1005552]=true
+upsertData("quests",1005585,{["lvl"]=-1,["obj"]={["I"]={6787}}})
+pfCoA.imported[1005585]=true; pfCoA.friendText[1005585]=true
+upsertData("quests",1005624,{["lvl"]=-1,["obj"]={["I"]={14143}}})
+pfCoA.imported[1005624]=true; pfCoA.friendText[1005624]=true
+upsertData("quests",1005646,{["lvl"]=-1,["obj"]={["I"]={2684}}})
+pfCoA.imported[1005646]=true; pfCoA.friendText[1005646]=true
+upsertData("quests",1005649,{["lvl"]=-1,["obj"]={["I"]={5525}}})
+pfCoA.imported[1005649]=true; pfCoA.friendText[1005649]=true
+upsertData("quests",1005650,{["lvl"]=-1,["obj"]={["I"]={5527}}})
+pfCoA.imported[1005650]=true; pfCoA.friendText[1005650]=true
+upsertData("quests",1005653,{["lvl"]=-1,["obj"]={["I"]={3530}}})
+pfCoA.imported[1005653]=true; pfCoA.friendText[1005653]=true
+upsertData("quests",1005654,{["lvl"]=-1,["obj"]={["I"]={3531}}})
+pfCoA.imported[1005654]=true; pfCoA.friendText[1005654]=true
+upsertData("quests",1005655,{["lvl"]=-1,["obj"]={["I"]={6450}}})
+pfCoA.imported[1005655]=true; pfCoA.friendText[1005655]=true
+upsertData("quests",1005657,{["lvl"]=-1,["obj"]={["I"]={6452}}})
+pfCoA.imported[1005657]=true; pfCoA.friendText[1005657]=true
+upsertData("quests",1005661,{["lvl"]=-1,["obj"]={["I"]={14530}}})
+pfCoA.imported[1005661]=true; pfCoA.friendText[1005661]=true
+upsertData("quests",1005674,{["lvl"]=-1,["obj"]={["I"]={14106,14108,14111,14112}}})
+pfCoA.imported[1005674]=true; pfCoA.friendText[1005674]=true
+upsertData("quests",1005689,{["lvl"]=-1,["obj"]={["I"]={23445,23446}}})
+pfCoA.imported[1005689]=true; pfCoA.friendText[1005689]=true
+upsertData("quests",1007597,{["lvl"]=-1,["obj"]={["I"]={22824}}})
+pfCoA.imported[1007597]=true; pfCoA.friendText[1007597]=true
