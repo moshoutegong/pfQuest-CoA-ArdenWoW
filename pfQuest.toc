@@ -3,7 +3,7 @@
 ## Author: Shagu
 ## Notes: A Questhelper and Database
 ## Notes-ruRU: Облегченный помощник заданий и база данных
-## Version: 6.9.5-CoA-zhCN.10
+## Version: 6.9.5-CoA-zhCN.11
 ## OptionalDeps: pfUI-wotlk
 ## SavedVariables: pfQuest_questcache, pfQuest_CNMissing, pfQuest_CNExtIds
 ## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server

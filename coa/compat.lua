@@ -186,6 +186,103 @@ function pfCoA.EntityMatches(kind, id, name)
   return false
 end
 
+local OBJ_DIFF_ZH = {
+  ["normal"] = "普通",
+  ["heroic"] = "英雄",
+  ["mythic"] = "史诗",
+  ["mythic+"] = "史诗钥石",
+  ["ascended"] = "飞升",
+  ["random"] = "随机",
+  ["lfg"] = "随机",
+  ["classic"] = "经典旧世",
+  ["tbc"] = "燃烧的远征",
+  ["wotlk"] = "巫妖王之怒",
+  ["normal lfg"] = "普通随机",
+  ["heroic lfg"] = "英雄随机",
+  ["mythic lfg"] = "史诗随机",
+  ["mythic+ lfg"] = "史诗钥石随机",
+  ["random normal"] = "随机普通",
+  ["random heroic"] = "随机英雄",
+  ["random mythic"] = "随机史诗",
+}
+
+local function lookupEntityZh(name)
+  if not name or name == "" then return nil end
+  for k = 1, #OBJ_KINDS do
+    local kind = OBJ_KINDS[k]
+    local idx = nameIndex[kind]
+    local matches = idx and idx[name]
+    if matches then
+      local zhTbl = pfDB[kind].zhCN
+      if type(matches) == "number" then
+        local cn = zhTbl[matches]
+        if cn then return cn end
+      else
+        for id in pairs(matches) do
+          local cn = zhTbl[id]
+          if cn then return cn end
+        end
+      end
+    end
+  end
+  return nil
+end
+
+local function translateObjectivePattern(trimmed)
+  local lower = string.lower(trimmed)
+  local diff = string.match(lower, "^complete any (.+) lfg dungeon$")
+    or string.match(lower, "^complete a (.+) lfg dungeon$")
+  if diff and OBJ_DIFF_ZH[diff] then
+    return "完成任意" .. OBJ_DIFF_ZH[diff] .. "随机地下城"
+  end
+  diff = string.match(lower, "^complete any (.+) dungeon$")
+    or string.match(lower, "^complete a (.+) dungeon$")
+    or string.match(lower, "^complete an (.+) dungeon$")
+  if diff and OBJ_DIFF_ZH[diff] then
+    return "完成任意" .. OBJ_DIFF_ZH[diff] .. "地下城"
+  end
+  diff = string.match(lower, "^complete any (.+) raid$")
+    or string.match(lower, "^complete a (.+) raid$")
+    or string.match(lower, "^complete an (.+) raid$")
+  if diff and OBJ_DIFF_ZH[diff] then
+    return "完成任意" .. OBJ_DIFF_ZH[diff] .. "团队副本"
+  end
+  diff = string.match(lower, "^win any (.+) battleground$")
+    or string.match(lower, "^win a (.+) battleground$")
+    or string.match(lower, "^complete any (.+) battleground$")
+  if diff and OBJ_DIFF_ZH[diff] then
+    return "赢得任意" .. OBJ_DIFF_ZH[diff] .. "战场"
+  end
+  local target = string.match(trimmed, "^[Dd]efeat (.+)$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "击败" .. cn end
+  end
+  target = string.match(trimmed, "^[Ss]lay (.+)$") or string.match(trimmed, "^[Kk]ill (.+)$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "击杀" .. cn end
+  end
+  target = string.match(trimmed, "^[Tt]alk to (.+)$")
+    or string.match(trimmed, "^[Ss]peak to (.+)$")
+    or string.match(trimmed, "^[Ss]peak with (.+)$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "与" .. cn .. "交谈" end
+  end
+  target = string.match(trimmed, "^(.+) [Dd]efeated$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "已击败" .. cn end
+  end
+  target = string.match(trimmed, "^(.+) [Kk]illed$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "已击杀" .. cn end
+  end
+  return nil
+end
+
 function pfCoA.TranslateObjective(text)
   if not text or text == "" then return text end
   local cached = objCache[text]
@@ -208,24 +305,12 @@ function pfCoA.TranslateObjective(text)
     out = direct .. count
   else
     local raw = string.gsub(trimmed, "%s+[Ss]lain$", "")
-    for k = 1, #OBJ_KINDS do
-      local kind = OBJ_KINDS[k]
-      local idx = nameIndex[kind]
-      local matches = idx and (idx[trimmed] or idx[raw])
-      if matches then
-        local zhTbl = pfDB[kind].zhCN
-        if type(matches) == "number" then
-          local cn = zhTbl[matches]
-          if cn then out = cn .. count; break end
-        else
-          local found
-          for id in pairs(matches) do
-            local cn = zhTbl[id]
-            if cn then found = cn .. count; break end
-          end
-          if found then out = found; break end
-        end
-      end
+    local cn = lookupEntityZh(trimmed) or (raw ~= trimmed and lookupEntityZh(raw))
+    if cn then
+      out = cn .. count
+    else
+      local dyn = translateObjectivePattern(trimmed)
+      if dyn then out = dyn .. count end
     end
   end
 
