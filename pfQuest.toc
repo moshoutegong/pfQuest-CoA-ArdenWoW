@@ -1,9 +1,9 @@
 ## Interface: 30300
 ## Title: |cff33ffccpf|cffffffffQuest |cffff5555[BETA]
-## Author: Shagu
+## Author: Shagu, 黑猫、B站魔兽特工
 ## Notes: A Questhelper and Database
 ## Notes-ruRU: Облегченный помощник заданий и база данных
-## Version: 6.9.5-CoA-zhCN.11
+## Version: 6.9.5-CoA-zhCN.12
 ## OptionalDeps: pfUI-wotlk
 ## SavedVariables: pfQuest_questcache, pfQuest_CNMissing, pfQuest_CNExtIds
 ## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server

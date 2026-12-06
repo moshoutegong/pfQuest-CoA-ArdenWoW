@@ -270,6 +270,16 @@ local function translateObjectivePattern(trimmed)
     local cn = lookupEntityZh(target)
     if cn then return "与" .. cn .. "交谈" end
   end
+  target = string.match(trimmed, "^[Dd]elivery to (.+)$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "向" .. cn .. "送货" end
+  end
+  target = string.match(trimmed, "^[Ff]ind (.+)$")
+  if target then
+    local cn = lookupEntityZh(target)
+    if cn then return "找到" .. cn end
+  end
   target = string.match(trimmed, "^(.+) [Dd]efeated$")
   if target then
     local cn = lookupEntityZh(target)
