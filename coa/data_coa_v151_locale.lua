@@ -27,7 +27,7 @@ pfDB["quests"]["zhCN"][17839]={["D"]="将尼萨罗斯、风暴之牙和瓦尔莎
 pfDB["quests"]["enUS"][17844]={["D"]="Bring de hides of Nytharos, Stormfang and Vaelthara to Zul'khar.",["O"]="Bring de hides of Nytharos, Stormfang and Vaelthara to Zul'khar.",["T"]="The Three Apex Hunts"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][17844]=nil end
 pfDB["quests"]["zhCN"][17844]={["D"]="把尼萨罗斯、风暴之牙和瓦尔莎拉的兽皮带给祖尔卡。",["O"]="把尼萨罗斯、风暴之牙和瓦尔莎拉的兽皮带给祖尔卡。",["T"]="三场巅峰狩猎"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][17844]=nil end
 pfDB["quests"]["enUS"][175000]={["D"]="Find the stairs in the Stormwind Keep courtyard and speak with Lord Servin Darengar in the Petitioner's Chamber.",["O"]="Find the stairs in the Stormwind Keep courtyard and speak with Lord Servin Darengar in the Petitioner's Chamber.",["T"]="Pale Reach’s Calling"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][175000]=nil end
-pfDB["quests"]["zhCN"][175000]={["D"]="在暴风城要塞的庭院里找到阶梯，前往请愿者厅与瑟文·达伦加尔领主交谈。",["O"]="在暴风城要塞的庭院里找到阶梯，前往请愿者厅与瑟文·达伦加尔领主交谈。",["T"]="苍白之境的召唤"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][175000]=nil end
+pfDB["quests"]["zhCN"][175000]={["D"]="在暴风城要塞的庭院里找到阶梯，前往请愿者厅与瑟文·达伦加尔领主交谈。",["O"]="在暴风城要塞的庭院里找到阶梯，前往请愿者厅与瑟文·达伦加尔领主交谈。",["T"]="苍白边境的召唤"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][175000]=nil end
 pfDB["quests"]["enUS"][175001]={["D"]="Attend the gathering of the nobles.",["O"]="Attend the gathering of the nobles.",["T"]="The House of Nobles"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][175001]=nil end
 pfDB["quests"]["zhCN"][175001]={["D"]="出席贵族们的集会。",["O"]="出席贵族们的集会。",["T"]="贵族议会"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][175001]=nil end
 pfDB["quests"]["enUS"][175002]={["D"]="Report to Arathon Darengar at the Darengar Estate in Scadeald.",["O"]="Report to Arathon Darengar at the Darengar Estate in Scadeald.",["T"]="The Family Estate"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][175002]=nil end
@@ -1320,9 +1320,9 @@ pfDB["units"]["zhCN"][164021]="道路掠夺者"; if pfDB["units"]["zhCN-tbc"] th
 pfDB["units"]["enUS"][164022]="Edrin Salmear"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164022]=nil end
 pfDB["units"]["zhCN"][164022]="埃德林·萨尔米尔"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164022]=nil end
 pfDB["units"]["enUS"][164023]="Shadewell Murloc Raider"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164023]=nil end
-pfDB["units"]["zhCN"][164023]="暗井鱼人袭击者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164023]=nil end
+pfDB["units"]["zhCN"][164023]="影井鱼人袭击者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164023]=nil end
 pfDB["units"]["enUS"][164024]="Shadewell Murloc Seer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164024]=nil end
-pfDB["units"]["zhCN"][164024]="暗井鱼人先知"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164024]=nil end
+pfDB["units"]["zhCN"][164024]="影井鱼人先知"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164024]=nil end
 pfDB["units"]["enUS"][164025]="Injured Fisherman"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164025]=nil end
 pfDB["units"]["zhCN"][164025]="受伤的渔夫"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164025]=nil end
 pfDB["units"]["enUS"][164026]="Little Mickey"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164026]=nil end
@@ -1372,7 +1372,7 @@ pfDB["units"]["zhCN"][164052]="被掘出的复生者"; if pfDB["units"]["zhCN-tb
 pfDB["units"]["enUS"][164054]="War Medic Soryn"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164054]=nil end
 pfDB["units"]["zhCN"][164054]="战地医师索林"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164054]=nil end
 pfDB["units"]["enUS"][164055]="Wounded Graysky Soldier"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164055]=nil end
-pfDB["units"]["zhCN"][164055]="受伤的灰天士兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164055]=nil end
+pfDB["units"]["zhCN"][164055]="受伤的灰空士兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164055]=nil end
 pfDB["units"]["enUS"][164057]="Warrant Officer Edrik"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164057]=nil end
 pfDB["units"]["zhCN"][164057]="准尉埃德里克"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164057]=nil end
 pfDB["units"]["enUS"][164060]="Lieutenant Frieren"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164060]=nil end
@@ -1398,7 +1398,7 @@ pfDB["units"]["zhCN"][164070]="鲁尔文士兵"; if pfDB["units"]["zhCN-tbc"] th
 pfDB["units"]["enUS"][164071]="Alta’zin the Ascended"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164071]=nil end
 pfDB["units"]["zhCN"][164071]="飞升者阿尔塔’津"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164071]=nil end
 pfDB["units"]["enUS"][164072]="Graysky Soldier"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164072]=nil end
-pfDB["units"]["zhCN"][164072]="灰天士兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164072]=nil end
+pfDB["units"]["zhCN"][164072]="灰空士兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164072]=nil end
 pfDB["units"]["enUS"][164073]="Frostmane Ambusher"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164073]=nil end
 pfDB["units"]["zhCN"][164073]="霜鬃伏击者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164073]=nil end
 pfDB["units"]["enUS"][164074]="Scaidern Ealdir"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164074]=nil end
@@ -1436,10 +1436,10 @@ pfDB["units"]["enUS"][164119]="Yorin Hollowbrook"; if pfDB["units"]["enUS-tbc"] 
 pfDB["units"]["zhCN"][164119]="约林·空溪"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164119]=nil end
 pfDB["units"]["enUS"][164154]="Shadewell Murloc Warrior"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164154]=nil end
 pfDB["units"]["zhCN"][164154]="影井鱼人战士"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164154]=nil end
-pfCoA.npcAliases[164154]={"暗井鱼人战士"}
+pfCoA.npcAliases[164154]={"影井鱼人战士"}
 pfDB["units"]["enUS"][164155]="Shadewell Murloc Augur"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164155]=nil end
 pfDB["units"]["zhCN"][164155]="影井鱼人占卜师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164155]=nil end
-pfCoA.npcAliases[164155]={"暗井鱼人占卜师"}
+pfCoA.npcAliases[164155]={"影井鱼人占卜师"}
 pfDB["units"]["enUS"][164160]="Highwind Wolf"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164160]=nil end
 pfDB["units"]["zhCN"][164160]="高风狼"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164160]=nil end
 pfDB["units"]["enUS"][164161]="Skymaw"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164161]=nil end
@@ -1520,7 +1520,7 @@ pfDB["units"]["zhCN"][164235]="费尔纳德"; if pfDB["units"]["zhCN-tbc"] then 
 pfDB["units"]["enUS"][164236]="Ralda"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164236]=nil end
 pfDB["units"]["zhCN"][164236]="拉尔达"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164236]=nil end
 pfDB["units"]["enUS"][164237]="Shadewell Kobold"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164237]=nil end
-pfDB["units"]["zhCN"][164237]="暗井狗头人"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164237]=nil end
+pfDB["units"]["zhCN"][164237]="影井狗头人"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164237]=nil end
 pfDB["units"]["enUS"][164238]="Rothfuss"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164238]=nil end
 pfDB["units"]["zhCN"][164238]="罗斯弗斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][164238]=nil end
 pfDB["units"]["enUS"][164241]="Grand Cheesemonger Almo"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][164241]=nil end
@@ -1940,7 +1940,7 @@ pfDB["objects"]["zhCN"][2300660]="黑木裂隙"; if pfDB["objects"]["zhCN-tbc"] 
 pfDB["objects"]["enUS"][2300661]="First-Aid Supplies"; if pfDB["objects"]["enUS-tbc"] then pfDB["objects"]["enUS-tbc"][2300661]=nil end
 pfDB["objects"]["zhCN"][2300661]="急救物资"; if pfDB["objects"]["zhCN-tbc"] then pfDB["objects"]["zhCN-tbc"][2300661]=nil end
 pfDB["objects"]["enUS"][2300663]="Graysky Guard Insignia"; if pfDB["objects"]["enUS-tbc"] then pfDB["objects"]["enUS-tbc"][2300663]=nil end
-pfDB["objects"]["zhCN"][2300663]="灰天卫队徽章"; if pfDB["objects"]["zhCN-tbc"] then pfDB["objects"]["zhCN-tbc"][2300663]=nil end
+pfDB["objects"]["zhCN"][2300663]="灰空卫队徽章"; if pfDB["objects"]["zhCN-tbc"] then pfDB["objects"]["zhCN-tbc"][2300663]=nil end
 pfDB["objects"]["enUS"][2300664]="Medical Supplies"; if pfDB["objects"]["enUS-tbc"] then pfDB["objects"]["enUS-tbc"][2300664]=nil end
 pfDB["objects"]["zhCN"][2300664]="医疗物资"; if pfDB["objects"]["zhCN-tbc"] then pfDB["objects"]["zhCN-tbc"][2300664]=nil end
 pfDB["objects"]["enUS"][2300665]="Kharadol Blunderbuss"; if pfDB["objects"]["enUS-tbc"] then pfDB["objects"]["enUS-tbc"][2300665]=nil end
@@ -2094,7 +2094,7 @@ pfDB["items"]["zhCN"][559877]="激流鳟鱼"; if pfDB["items"]["zhCN-tbc"] then 
 pfDB["items"]["enUS"][559878]="Roll of Thick Bandage"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559878]=nil end
 pfDB["items"]["zhCN"][559878]="一卷厚绷带"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559878]=nil end
 pfDB["items"]["enUS"][559879]="Graysky Guard Insignia"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559879]=nil end
-pfDB["items"]["zhCN"][559879]="灰天卫队徽章"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559879]=nil end
+pfDB["items"]["zhCN"][559879]="灰空卫队徽章"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559879]=nil end
 pfDB["items"]["enUS"][559880]="Zuramunda Master Key"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559880]=nil end
 pfDB["items"]["zhCN"][559880]="祖拉蒙达万能钥匙"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559880]=nil end
 pfDB["items"]["enUS"][559881]="Agramor's Head"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559881]=nil end
@@ -2158,7 +2158,7 @@ pfDB["items"]["zhCN"][559915]="黛尔德丽的特制毒液"; if pfDB["items"]["z
 pfDB["items"]["enUS"][559916]="Serenya's Poisoned Snack"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559916]=nil end
 pfDB["items"]["zhCN"][559916]="瑟蕾妮娅的下毒点心"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559916]=nil end
 pfDB["items"]["enUS"][559917]="Graysky Regent Ring"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559917]=nil end
-pfDB["items"]["zhCN"][559917]="灰天摄政戒指"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559917]=nil end
+pfDB["items"]["zhCN"][559917]="灰空摄政戒指"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559917]=nil end
 pfDB["items"]["enUS"][559918]="Bone Amulet Manipulated"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559918]=nil end
 pfDB["items"]["zhCN"][559918]="被操控的骨制护符"; if pfDB["items"]["zhCN-tbc"] then pfDB["items"]["zhCN-tbc"][559918]=nil end
 pfDB["items"]["enUS"][559919]="Morwena's Grimoire"; if pfDB["items"]["enUS-tbc"] then pfDB["items"]["enUS-tbc"][559919]=nil end

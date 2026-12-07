@@ -1368,3 +1368,127 @@ pfCoA.imported[9302430]=true; pfCoA.friendText[9302430]=true
 upsertQuestLoc("enUS",9302431,"Call of the Shadowlands","Visit Old Brokthar in the Valley of Trials.","Keep grinnin' at me helmet like dat, and dese blades gonna find ya chest, <name>.    ...ya be bold, mon. I can feel ya come here to learn. I got a simple task for ya today, young <class>.    In the valley is an old orc who is nearing his end. In his prime, he was a behemoth on the battlefield and took many lives. But now, he sits out his days by the burial ground east of the camp.    He will die and the Shadowlands will claim him. But today is not his day. Yet, I can feel his yearning to leave this plane, but he is unaware of what lays before him once he is gone.    You may not have expected such a task, but I would humbly ask you to pay him a visit and have a chat.")
 upsertQuestLoc("zhCN",9302431,"暗影界的召唤","到试炼谷拜访老布洛克萨。","再这么盯着我的头盔咧嘴傻笑，我这两把刀可就要招呼到你胸口上了，$N。$B$B……你倒是有胆量，伙计。我能感觉到你是来拜师学艺的。今天我有个简单的差事交给你，年轻的$C。$B$B山谷里有个命不久矣的老兽人。他当年正值盛年时曾是战场上的庞然大物，夺走过无数性命。可如今，他只能在营地东边的墓地旁静静度过余生。$B$B他终将死去，暗影界也会收走他的灵魂。但大限并非今日。然而，我能察觉到他渴望离开这个位面，却并不知晓一旦离世，前方等待着他的究竟是什么。$B$B你或许没料到会接到这样的差事，但我诚恳地请你去拜访他，同他聊一聊。")
 pfCoA.imported[9302431]=true; pfCoA.friendText[9302431]=true
+pfDB["units"]["enUS"][197]="Marshal McBride"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][197]=nil end
+pfDB["units"]["zhCN"][197]="治安官玛克布莱德"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][197]=nil end
+pfDB["units"]["enUS"][234]="Gryan Stoutmantle"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][234]=nil end
+pfDB["units"]["zhCN"][234]="格里安·斯托曼"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][234]=nil end
+pfDB["units"]["enUS"][240]="Marshal Dughan"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][240]=nil end
+pfDB["units"]["zhCN"][240]="治安官杜汉"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][240]=nil end
+pfDB["units"]["enUS"][250]="Pa Maclure"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][250]=nil end
+pfDB["units"]["zhCN"][250]="马科伦老爹"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][250]=nil end
+pfDB["units"]["enUS"][253]="William Pestle"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][253]=nil end
+pfDB["units"]["zhCN"][253]="威廉·匹斯特"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][253]=nil end
+pfDB["units"]["enUS"][295]="Innkeeper Farley"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][295]=nil end
+pfDB["units"]["zhCN"][295]="旅店老板法雷"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][295]=nil end
+pfDB["units"]["enUS"][379]="Darcy"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][379]=nil end
+pfDB["units"]["zhCN"][379]="达希"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][379]=nil end
+pfDB["units"]["enUS"][658]="Sten Stoutarm"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][658]=nil end
+pfDB["units"]["zhCN"][658]="斯登·粗臂"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][658]=nil end
+pfDB["units"]["enUS"][713]="Balir Frosthammer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][713]=nil end
+pfDB["units"]["zhCN"][713]="巴尔林·霜锤"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][713]=nil end
+pfDB["units"]["enUS"][823]="Deputy Willem"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][823]=nil end
+pfDB["units"]["zhCN"][823]="维里副队长"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][823]=nil end
+pfDB["units"]["enUS"][917]="Keryn Sylvius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][917]=nil end
+pfDB["units"]["zhCN"][917]="科瑞恩·塞尔留斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][917]=nil end
+pfDB["units"]["enUS"][955]="Sergeant De Vries"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][955]=nil end
+pfDB["units"]["zhCN"][955]="德·维里斯中士"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][955]=nil end
+pfDB["units"]["enUS"][1518]="Apothecary Johaan"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][1518]=nil end
+pfDB["units"]["zhCN"][1518]="药剂师乔汉"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][1518]=nil end
+pfDB["units"]["enUS"][1519]="Deathguard Simmer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][1519]=nil end
+pfDB["units"]["zhCN"][1519]="亡灵卫兵希米尔"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][1519]=nil end
+pfDB["units"]["enUS"][1706]="Defias Prisoner"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][1706]=nil end
+pfDB["units"]["zhCN"][1706]="迪菲亚囚徒"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][1706]=nil end
+pfDB["units"]["enUS"][1711]="Defias Convict"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][1711]=nil end
+pfDB["units"]["zhCN"][1711]="迪菲亚罪犯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][1711]=nil end
+pfDB["units"]["enUS"][1715]="Defias Insurgent"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][1715]=nil end
+pfDB["units"]["zhCN"][1715]="迪菲亚叛军"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][1715]=nil end
+pfDB["units"]["enUS"][2078]="Athridas Bearmantle"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][2078]=nil end
+pfDB["units"]["zhCN"][2078]="阿斯瑞达斯·熊皮"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][2078]=nil end
+pfDB["units"]["enUS"][2079]="Conservator Ilthalaine"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][2079]=nil end
+pfDB["units"]["zhCN"][2079]="管理员伊尔萨莱恩"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][2079]=nil end
+pfDB["units"]["enUS"][2083]="Syral Bladeleaf"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][2083]=nil end
+pfDB["units"]["zhCN"][2083]="塞拉尔·刃叶"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][2083]=nil end
+pfDB["units"]["enUS"][2151]="Moon Priestess Amara"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][2151]=nil end
+pfDB["units"]["zhCN"][2151]="哨兵阿玛拉·夜行者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][2151]=nil end
+pfDB["units"]["enUS"][2474]="Kurdros"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][2474]=nil end
+pfDB["units"]["zhCN"][2474]="库德鲁斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][2474]=nil end
+pfDB["units"]["enUS"][3041]="Torm Ragetotem"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][3041]=nil end
+pfDB["units"]["zhCN"][3041]="托姆·狂暴图腾"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][3041]=nil end
+pfDB["units"]["enUS"][3287]="Hana'zua"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][3287]=nil end
+pfDB["units"]["zhCN"][3287]="哈纳祖"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][3287]=nil end
+pfDB["units"]["enUS"][3567]="Tallonkai Swiftroot"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][3567]=nil end
+pfDB["units"]["zhCN"][3567]="塔隆凯·捷根"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][3567]=nil end
+pfDB["units"]["enUS"][3690]="Kar Stormsinger"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][3690]=nil end
+pfDB["units"]["zhCN"][3690]="卡尔·雷歌"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][3690]=nil end
+pfDB["units"]["enUS"][3873]="Tormented Officer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][3873]=nil end
+pfDB["units"]["zhCN"][3873]="痛苦的文官"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][3873]=nil end
+pfDB["units"]["enUS"][4773]="Velma Warnam"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][4773]=nil end
+pfDB["units"]["zhCN"][4773]="维尔玛·瓦纳姆"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][4773]=nil end
+pfDB["units"]["enUS"][4832]="Twilight Lord Kelris"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][4832]=nil end
+pfDB["units"]["zhCN"][4832]="梦游者克尔里斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][4832]=nil end
+pfDB["units"]["enUS"][6228]="Dark Iron Ambassador"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][6228]=nil end
+pfDB["units"]["zhCN"][6228]="黑铁大师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][6228]=nil end
+pfDB["units"]["enUS"][6736]="Innkeeper Keldamyr"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][6736]=nil end
+pfDB["units"]["zhCN"][6736]="旅店老板凯达米尔"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][6736]=nil end
+pfDB["units"]["enUS"][6778]="Melika Isenstrider"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][6778]=nil end
+pfDB["units"]["zhCN"][6778]="米利卡·艾森斯泰德"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][6778]=nil end
+pfDB["units"]["enUS"][6780]="Porthannius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][6780]=nil end
+pfDB["units"]["zhCN"][6780]="伯萨努斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][6780]=nil end
+pfDB["units"]["enUS"][7953]="Xar'Ti"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][7953]=nil end
+pfDB["units"]["zhCN"][7953]="克萨尔迪"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][7953]=nil end
+pfDB["units"]["enUS"][9033]="General Angerforge"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][9033]=nil end
+pfDB["units"]["zhCN"][9033]="安格弗将军"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][9033]=nil end
+pfDB["units"]["enUS"][10418]="Crimson Guardsman"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10418]=nil end
+pfDB["units"]["zhCN"][10418]="红衣卫兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10418]=nil end
+pfDB["units"]["enUS"][10419]="Crimson Conjuror"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10419]=nil end
+pfDB["units"]["zhCN"][10419]="红衣魔术师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10419]=nil end
+pfDB["units"]["enUS"][10420]="Crimson Initiate"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10420]=nil end
+pfDB["units"]["zhCN"][10420]="红衣新兵"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10420]=nil end
+pfDB["units"]["enUS"][10421]="Crimson Defender"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10421]=nil end
+pfDB["units"]["zhCN"][10421]="红衣防御者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10421]=nil end
+pfDB["units"]["enUS"][10422]="Crimson Sorcerer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10422]=nil end
+pfDB["units"]["zhCN"][10422]="红衣法术师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10422]=nil end
+pfDB["units"]["enUS"][10423]="Crimson Priest"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10423]=nil end
+pfDB["units"]["zhCN"][10423]="红衣牧师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10423]=nil end
+pfDB["units"]["enUS"][10424]="Crimson Gallant"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10424]=nil end
+pfDB["units"]["zhCN"][10424]="红衣豪侠"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10424]=nil end
+pfDB["units"]["enUS"][10425]="Crimson Battle Mage"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10425]=nil end
+pfDB["units"]["zhCN"][10425]="红衣战斗法师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10425]=nil end
+pfDB["units"]["enUS"][10426]="Crimson Inquisitor"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10426]=nil end
+pfDB["units"]["zhCN"][10426]="红衣审查者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10426]=nil end
+pfDB["units"]["enUS"][10470]="Scholomance Neophyte"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10470]=nil end
+pfDB["units"]["zhCN"][10470]="通灵学院新学徒"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10470]=nil end
+pfDB["units"]["enUS"][10504]="Lord Alexei Barov"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10504]=nil end
+pfDB["units"]["zhCN"][10504]="阿雷克斯·巴罗夫"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10504]=nil end
+pfDB["units"]["enUS"][10997]="Cannon Master Willey"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][10997]=nil end
+pfDB["units"]["zhCN"][10997]="炮手威利"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][10997]=nil end
+pfDB["units"]["enUS"][11032]="Malor the Zealous"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11032]=nil end
+pfDB["units"]["zhCN"][11032]="狂热的玛洛尔"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11032]=nil end
+pfDB["units"]["enUS"][11043]="Crimson Monk"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11043]=nil end
+pfDB["units"]["zhCN"][11043]="红衣僧侣"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11043]=nil end
+pfDB["units"]["enUS"][11058]="Fras Siabi"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11058]=nil end
+pfDB["units"]["zhCN"][11058]="弗拉斯·希亚比"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11058]=nil end
+pfDB["units"]["enUS"][11120]="Crimson Hammersmith"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11120]=nil end
+pfDB["units"]["zhCN"][11120]="红衣铸锤师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11120]=nil end
+pfDB["units"]["enUS"][11492]="Alzzin the Wildshaper"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11492]=nil end
+pfDB["units"]["zhCN"][11492]="奥兹恩"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11492]=nil end
+pfDB["units"]["enUS"][11661]="Flamewaker"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11661]=nil end
+pfDB["units"]["zhCN"][11661]="烈焰行者"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11661]=nil end
+pfDB["units"]["enUS"][11662]="Flamewaker Priest"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11662]=nil end
+pfDB["units"]["zhCN"][11662]="烈焰行者祭司"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11662]=nil end
+pfDB["units"]["enUS"][11663]="Flamewaker Healer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11663]=nil end
+pfDB["units"]["zhCN"][11663]="烈焰行者医师"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11663]=nil end
+pfDB["units"]["enUS"][11664]="Flamewaker Elite"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11664]=nil end
+pfDB["units"]["zhCN"][11664]="烈焰行者精英"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11664]=nil end
+pfDB["units"]["enUS"][11673]="Ancient Core Hound"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11673]=nil end
+pfDB["units"]["zhCN"][11673]="上古熔火恶犬"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11673]=nil end
+pfDB["units"]["enUS"][11794]="Sister of Celebrian"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11794]=nil end
+pfDB["units"]["zhCN"][11794]="塞雷布拉斯的姐妹"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11794]=nil end
+pfDB["units"]["enUS"][11916]="Imelda"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][11916]=nil end
+pfDB["units"]["zhCN"][11916]="伊迈尔达"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][11916]=nil end
+pfDB["units"]["enUS"][12119]="Flamewaker Protector"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][12119]=nil end
+pfDB["units"]["zhCN"][12119]="烈焰行者护卫"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][12119]=nil end
+pfDB["units"]["enUS"][13158]="Lieutenant Sanders"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][13158]=nil end
+pfDB["units"]["zhCN"][13158]="杉德斯中尉"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][13158]=nil end
+pfDB["units"]["enUS"][15954]="Noth the Plaguebringer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][15954]=nil end
+pfDB["units"]["zhCN"][15954]="瘟疫使者诺斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][15954]=nil end

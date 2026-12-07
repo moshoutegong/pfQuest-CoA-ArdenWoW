@@ -515,3 +515,14 @@ local extraTextZh = {
 for k, v in pairs(extraTextZh) do
   if not pfCoA.textZh[k] then pfCoA.textZh[k] = v end
 end
+
+-- Unify CoA custom zone names & restore official zhCN WotLK zone names
+pfDB["zones"]["enUS"][2063]="Pale Reach"; pfDB["zones"]["zhCN"][2063]="苍白边境"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][2063]=nil end
+pfDB["zones"]["enUS"][10302]="Pale Reach"; pfDB["zones"]["zhCN"][10302]="苍白边境"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][10302]=nil end
+pfDB["zones"]["zhCN"][3979]="诺森德"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][3979]=nil end
+pfDB["zones"]["zhCN"][4197]="冬拥湖"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4197]=nil end
+pfDB["zones"]["zhCN"][4384]="远古海滩"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4384]=nil end
+pfDB["zones"]["zhCN"][4415]="紫罗兰监狱"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4415]=nil end
+pfDB["zones"]["zhCN"][4493]="黑曜石圣殿"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4493]=nil end
+pfDB["zones"]["zhCN"][4742]="赫罗斯加尔登陆点"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4742]=nil end
+pfDB["zones"]["zhCN"][4987]="红玉圣殿"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4987]=nil end

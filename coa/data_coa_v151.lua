@@ -61,7 +61,7 @@ end
 
 -- Custom CoA zone/map/minimap registrations
 pfCoA.clientMaps[2063]=10302; pfCoA.zoneMaps[10302]=2063
-pfDB["zones"]["enUS"][10302]="Pale Reach"; pfDB["zones"]["zhCN"][10302]="苍白之境"
+pfDB["zones"]["enUS"][10302]="Pale Reach"; pfDB["zones"]["zhCN"][10302]="苍白边境"
 pfDB["minimap"][10302]={3631.87,2421.25}
 pfCoA.clientMaps[2064]=10292; pfCoA.zoneMaps[10292]=2064
 pfDB["zones"]["enUS"][10292]="Druk'Thar"; pfDB["zones"]["zhCN"][10292]="德鲁克萨尔"
