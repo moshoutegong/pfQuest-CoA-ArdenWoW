@@ -518,6 +518,8 @@ end
 
 -- Unify CoA custom zone names & restore official zhCN WotLK zone names
 pfDB["zones"]["enUS"][2063]="Pale Reach"; pfDB["zones"]["zhCN"][2063]="苍白边境"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][2063]=nil end
+pfDB["zones"]["enUS"][10218]="Vaults of the Inquisition"; pfDB["zones"]["zhCN"][10218]="审判庭秘库"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][10218]=nil end
+pfDB["zones"]["enUS"][10219]="Road to De Other Side"; pfDB["zones"]["zhCN"][10219]="通往彼界之路"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][10219]=nil end
 pfDB["zones"]["enUS"][10302]="Pale Reach"; pfDB["zones"]["zhCN"][10302]="苍白边境"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][10302]=nil end
 pfDB["zones"]["zhCN"][3979]="诺森德"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][3979]=nil end
 pfDB["zones"]["zhCN"][4197]="冬拥湖"; if pfDB["zones"]["zhCN-tbc"] then pfDB["zones"]["zhCN-tbc"][4197]=nil end
