@@ -1492,3 +1492,37 @@ pfDB["units"]["enUS"][13158]="Lieutenant Sanders"; if pfDB["units"]["enUS-tbc"] 
 pfDB["units"]["zhCN"][13158]="杉德斯中尉"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][13158]=nil end
 pfDB["units"]["enUS"][15954]="Noth the Plaguebringer"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][15954]=nil end
 pfDB["units"]["zhCN"][15954]="瘟疫使者诺斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][15954]=nil end
+pfDB["units"]["enUS"][39665]="Rom'ogg Bonecrusher"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][39665]=nil end
+pfDB["units"]["zhCN"][39665]="摧骨者罗姆欧格"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][39665]=nil end
+pfDB["units"]["enUS"][39679]="Corla, Herald of Twilight"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][39679]=nil end
+pfDB["units"]["zhCN"][39679]="柯尔拉，暮光之兆"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][39679]=nil end
+pfDB["units"]["enUS"][39698]="Karsh Steelbender"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][39698]=nil end
+pfDB["units"]["zhCN"][39698]="卡尔什·断钢"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][39698]=nil end
+pfDB["units"]["enUS"][39700]="Beauty"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][39700]=nil end
+pfDB["units"]["zhCN"][39700]="如花"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][39700]=nil end
+pfDB["units"]["enUS"][39705]="Ascendant Lord Obsidius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][39705]=nil end
+pfDB["units"]["zhCN"][39705]="升腾者领主奥西迪斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][39705]=nil end
+pfDB["units"]["enUS"][64606]="Corla, Herald of Twilight"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][64606]=nil end
+pfDB["units"]["zhCN"][64606]="柯尔拉，暮光之兆"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][64606]=nil end
+pfDB["units"]["enUS"][139665]="Rom'ogg Bonecrusher"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][139665]=nil end
+pfDB["units"]["zhCN"][139665]="摧骨者罗姆欧格"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][139665]=nil end
+pfDB["units"]["enUS"][139679]="Corla, Herald of Twilight"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][139679]=nil end
+pfDB["units"]["zhCN"][139679]="柯尔拉，暮光之兆"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][139679]=nil end
+pfDB["units"]["enUS"][139698]="Karsh Steelbender"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][139698]=nil end
+pfDB["units"]["zhCN"][139698]="卡尔什·断钢"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][139698]=nil end
+pfDB["units"]["enUS"][139700]="Beauty"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][139700]=nil end
+pfDB["units"]["zhCN"][139700]="如花"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][139700]=nil end
+pfDB["units"]["enUS"][139705]="Ascendant Lord Obsidius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][139705]=nil end
+pfDB["units"]["zhCN"][139705]="升腾者领主奥西迪斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][139705]=nil end
+pfDB["units"]["enUS"][141156]="Karsh Steelbender"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][141156]=nil end
+pfDB["units"]["zhCN"][141156]="卡尔什·断钢"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][141156]=nil end
+pfDB["units"]["enUS"][239665]="Rom'ogg Bonecrusher"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239665]=nil end
+pfDB["units"]["zhCN"][239665]="摧骨者罗姆欧格"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239665]=nil end
+pfDB["units"]["enUS"][239679]="Corla, Herald of Twilight"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239679]=nil end
+pfDB["units"]["zhCN"][239679]="柯尔拉，暮光之兆"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239679]=nil end
+pfDB["units"]["enUS"][239698]="Karsh Steelbender"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239698]=nil end
+pfDB["units"]["zhCN"][239698]="卡尔什·断钢"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239698]=nil end
+pfDB["units"]["enUS"][239700]="Beauty"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239700]=nil end
+pfDB["units"]["zhCN"][239700]="如花"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239700]=nil end
+pfDB["units"]["enUS"][239705]="Ascendant Lord Obsidius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239705]=nil end
+pfDB["units"]["zhCN"][239705]="升腾者领主奥西迪斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239705]=nil end
