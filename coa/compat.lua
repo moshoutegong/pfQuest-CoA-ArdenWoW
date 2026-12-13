@@ -309,18 +309,35 @@ function pfCoA.TranslateObjective(text)
   end
   stem, count = stem or text, count or ""
   local trimmed = string.match(stem, "^%s*(.-)%s*$") or stem
+  local prefix, body = string.match(trimmed, "^(已击杀)%s*(.+)$")
+  if not body then
+    prefix, body = string.match(trimmed, "^(击杀)%s*(.+)$")
+  end
+  prefix = prefix or ""
+  body = body or trimmed
+
+  local function withPrefix(res)
+    if prefix ~= "" and string.sub(res, 1, #prefix) == prefix then
+      return res
+    end
+    return prefix .. res
+  end
+
   local out = text
-  local direct = pfCoA.textZh and pfCoA.textZh[string.lower(trimmed)]
-  if direct then
-    out = direct .. count
+  local directFull = pfCoA.textZh and pfCoA.textZh[string.lower(trimmed)]
+  local directBody = not directFull and body ~= trimmed and pfCoA.textZh and pfCoA.textZh[string.lower(body)]
+  if directFull then
+    out = directFull .. count
+  elseif directBody then
+    out = withPrefix(directBody) .. count
   else
-    local raw = string.gsub(trimmed, "%s+[Ss]lain$", "")
-    local cn = lookupEntityZh(trimmed) or (raw ~= trimmed and lookupEntityZh(raw))
+    local raw = string.gsub(body, "%s+[Ss]lain$", "")
+    local cn = lookupEntityZh(body) or (raw ~= body and lookupEntityZh(raw))
     if cn then
-      out = cn .. count
+      out = withPrefix(cn) .. count
     else
-      local dyn = translateObjectivePattern(trimmed)
-      if dyn then out = dyn .. count end
+      local dyn = translateObjectivePattern(body)
+      if dyn then out = withPrefix(dyn) .. count end
     end
   end
 

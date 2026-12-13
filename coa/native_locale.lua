@@ -409,6 +409,120 @@ local function translateUnitFrame(unit, fontStringName, fallbackName)
   if fs then translateUnitFrameObject(unit, fs) end
 end
 
+local function translateQuestChoiceText(text)
+  if type(text) ~= "string" or text == "" then return nil end
+  local lead, body = string.match(text, "^(|c%x%x%x%x%x%x%x%x)(.*)$")
+  if not lead then
+    lead, body = "", text
+  end
+  local core, tail = string.match(body, "^(.-)(|r)$")
+  if not core then
+    core, tail = body, ""
+  end
+  local trimmed = string.match(core, "^%s*(.-)%s*$") or core
+  local cn = translateName("quests", trimmed)
+  if cn and cn ~= trimmed then
+    return lead .. cn .. tail
+  end
+  return nil
+end
+
+local function translateGossipAndGreeting()
+  for i = 1, 32 do
+    local btn = _G["GossipTitleButton" .. i]
+    if btn and btn:IsShown() and (btn.type == "Available" or btn.type == "Active") then
+      local cn = translateQuestChoiceText(btn:GetText())
+      if cn then
+        setDisplayText(btn, cn)
+      end
+    end
+  end
+  for i = 1, 32 do
+    local btn = _G["QuestTitleButton" .. i]
+    if btn and btn:IsShown() then
+      local cn = translateQuestChoiceText(btn:GetText())
+      if cn then
+        setDisplayText(btn, cn)
+      end
+    end
+  end
+end
+
+local function translateCallBoardButton(btn)
+  if not btn then return end
+  if not btn._pfCoAHooked and type(btn.SetQuest) == "function" then
+    btn._pfCoAHooked = true
+    hooksecurefunc(btn, "SetQuest", translateCallBoardButton)
+  end
+  if not btn.fontString then return end
+  local cn = btn.ID and chineseName("quests", btn.ID)
+  if not cn and type(btn.fontString.GetText) == "function" then
+    cn = translateName("quests", btn.fontString:GetText())
+  end
+  if cn then
+    setDisplayText(btn.fontString, cn)
+  end
+end
+
+local function translateCallBoardDetails(frame)
+  if not frame or type(frame.SetQuest) ~= "function" then return end
+  if not frame._pfCoAHooked then
+    frame._pfCoAHooked = true
+    hooksecurefunc(frame, "SetQuest", function(self, questID)
+      local zh = questID and pfDB and pfDB.quests and pfDB.quests.zhCN and pfDB.quests.zhCN[questID]
+      if not zh then return end
+      if zh.T then setDisplayText(self.fontString, zh.T) end
+      if zh.D then setDisplayText(self.questDescription, zh.D) end
+      if zh.O then setDisplayText(self.questDetails, zh.O) end
+    end)
+  end
+end
+
+local function hookCallBoard()
+  local ui = _G.CallBoardUI
+  if not ui then return end
+  if not ui._pfCoAOnShowHooked and type(ui.HookScript) == "function" then
+    ui._pfCoAOnShowHooked = true
+    ui:HookScript("OnShow", hookCallBoard)
+  end
+  local content = ui.content
+  if not content then return end
+
+  local cat = content.ExtraSlotsCategorized
+  if cat then
+    if not cat._pfCoAHooked and type(cat.LoadQuests) == "function" then
+      cat._pfCoAHooked = true
+      hooksecurefunc(cat, "LoadQuests", hookCallBoard)
+    end
+    if type(cat.buttons) == "table" then
+      for _, section in ipairs(cat.buttons) do
+        if type(section.quests) == "table" then
+          for _, qbtn in ipairs(section.quests) do
+            translateCallBoardButton(qbtn)
+          end
+        end
+      end
+    end
+  end
+
+  local extra = content.ExtraSlots
+  if extra then
+    if not extra._pfCoAHooked and type(extra.LoadQuests) == "function" then
+      extra._pfCoAHooked = true
+      hooksecurefunc(extra, "LoadQuests", hookCallBoard)
+    end
+    if extra.Scroll and type(extra.Scroll.buttons) == "table" then
+      for _, qbtn in ipairs(extra.Scroll.buttons) do
+        translateCallBoardButton(qbtn)
+      end
+    end
+  end
+
+  if content.questDetails then
+    translateCallBoardDetails(content.questDetails)
+  end
+end
+
 local function updateNativeNames()
   translateUnitFrame("target", "TargetFrameTextureFrameName", "TargetFrameTextureFrameNameText")
   translateUnitFrame("focus", "FocusFrameTextureFrameName", "FocusFrameTextureFrameNameText")
@@ -423,6 +537,16 @@ local function updateNativeNames()
     setDisplayText(_G.QuestFrameNpcNameText, npcName)
     setDisplayText(_G.GossipFrameNpcNameText, npcName)
   end
+
+  translateGossipAndGreeting()
+  hookCallBoard()
+end
+
+if type(_G.GossipFrameUpdate) == "function" then
+  hooksecurefunc("GossipFrameUpdate", translateGossipAndGreeting)
+end
+if type(_G.QuestFrameGreetingPanel_OnShow) == "function" then
+  hooksecurefunc("QuestFrameGreetingPanel_OnShow", translateGossipAndGreeting)
 end
 
 -- Safe post-hook: only updates FontString display text (never protected frame state).

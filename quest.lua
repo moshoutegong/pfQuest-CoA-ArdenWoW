@@ -629,7 +629,8 @@ end
 local function UpdateQuestLevel(button, id)
   local title, level, tag, header = compat.GetQuestLogTitle(id)
   if header or not title then return end
-  button:SetText(" [" .. ( EffectiveQuestLevel(level) or "??" ) .. ( tag and "+" or "") .. "] " .. title)
+  local displayTitle = GetQuestLogTitle(id) or title
+  button:SetText(" [" .. ( EffectiveQuestLevel(level) or "??" ) .. ( tag and "+" or "") .. "] " .. displayTitle)
   if not QuestLogTitleButton_Resize then return end
   QuestLogTitleButton_Resize(button)
 end
