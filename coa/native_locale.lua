@@ -490,14 +490,19 @@ local function hookCallBoard()
 
   local cat = content.ExtraSlotsCategorized
   if cat then
-    if not cat._pfCoAHooked and type(cat.LoadQuests) == "function" then
+    if not cat._pfCoAHooked then
       cat._pfCoAHooked = true
-      hooksecurefunc(cat, "LoadQuests", hookCallBoard)
+      if type(cat.LoadQuests) == "function" then
+        hooksecurefunc(cat, "LoadQuests", hookCallBoard)
+      end
+      if type(cat.RefreshLayout) == "function" then
+        hooksecurefunc(cat, "RefreshLayout", hookCallBoard)
+      end
     end
     if type(cat.buttons) == "table" then
       for _, section in ipairs(cat.buttons) do
-        if type(section.quests) == "table" then
-          for _, qbtn in ipairs(section.quests) do
+        if type(section.questPool) == "table" then
+          for _, qbtn in ipairs(section.questPool) do
             translateCallBoardButton(qbtn)
           end
         end
@@ -575,6 +580,7 @@ end
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({
+  "PLAYER_LOGIN", "ADDON_LOADED", "CALLBOARD_VIEW_UPDATED",
   "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "UNIT_NAME_UPDATE",
   "INSTANCE_ENCOUNTER_ENGAGE_UNIT",
   "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW"
