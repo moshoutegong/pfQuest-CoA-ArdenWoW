@@ -244,12 +244,13 @@ function pfQuest:UpdateQuestlog()
   local change = nil
 
   -- iterate over all quests (supports servers with >25 native quest log cap)
+  local rawLeaderBoard = (pfCoA and pfCoA.GetQuestLogLeaderBoardRaw) or GetQuestLogLeaderBoard
   for qlogid=1, math.max(numEntries or 0, 40) do
     local title, _, _, header, _, complete = compat.GetQuestLogTitle(qlogid)
-    local objectives = GetNumQuestLeaderBoards(qlogid)
     local watched, questid, state
 
     if title and not header then
+      local objectives = GetNumQuestLeaderBoards(qlogid)
       questid = pfCoA and pfCoA.GetLogQuestID and pfCoA.GetLogQuestID(qlogid)
       if not questid then
         local qids = pfDatabase:GetQuestIDs(qlogid)
@@ -264,7 +265,7 @@ function pfQuest:UpdateQuestlog()
       -- build state string
       if objectives then
         for i=1, objectives, 1 do
-          local text, _, done = GetQuestLogLeaderBoard(i, qlogid)
+          local _, _, done = rawLeaderBoard(i, qlogid)
           state = state .. i .. (done and "done" or "todo")
         end
       end
@@ -431,9 +432,12 @@ function pfQuest:AddQuestLogIntegration()
     local id = pfQuest.buttonOnline:GetID()
     local lang = pfQuest_config.translate
 
-    if this.translate ~= pfQuest_config.translate then
-      pfQuest.buttonLanguage.txt:SetText("|cff000000[|cff3333ff" .. (pfDB.locales[pfQuest_config.translate] or "|cff333333" .. pfQuest_Loc["Translate"]) .. "|cff000000]")
-      this.translate = pfQuest_config.translate
+    if this.translate ~= lang then
+      pfQuest.buttonLanguage.txt:SetText("|cff000000[|cff3333ff" .. (pfDB.locales[lang] or "|cff333333" .. pfQuest_Loc["Translate"]) .. "|cff000000]")
+      this.translate = lang
+      this.appliedId = nil
+      this.appliedLang = nil
+      this.appliedTitle = nil
       QuestLog_UpdateQuestDetails(true)
       return
     end
@@ -441,18 +445,35 @@ function pfQuest:AddQuestLogIntegration()
     -- Ascension's extended quest log (slots 26-50) shares the detail frame; its
     -- quest is not the one stored in buttonOnline, so don't overwrite it.
     local extendedSelected = type(ExtendedQuestLog_IsSelected) == "function" and ExtendedQuestLog_IsSelected()
-    if id and not extendedSelected and pfDB["quests"][lang] and pfDB["quests"][lang][id] then
+    if id and not extendedSelected and lang and pfDB["quests"][lang] and pfDB["quests"][lang][id] then
       local QuestLogQuestTitle = EQL3_QuestLogQuestTitle or pfQuestCompat.QuestLogQuestTitle
+      local curTitle = QuestLogQuestTitle and QuestLogQuestTitle:GetText()
+      if this.appliedId == id and this.appliedLang == lang and this.appliedTitle == curTitle then
+        return
+      end
+
       local QuestLogObjectivesText = EQL3_QuestLogObjectivesText or pfQuestCompat.QuestLogObjectivesText
       local QuestLogQuestDescription = EQL3_QuestLogQuestDescription or pfQuestCompat.QuestLogQuestDescription
       local QuestLogDetailScrollFrame = EQL3_QuestLogDetailScrollFrame or QuestLogDetailScrollFrame
 
       -- only replace fields that have a translation; keep the server text otherwise
       local entry = pfDB["quests"][lang][id]
-      if entry["T"] then QuestLogQuestTitle:SetText(pfDatabase:FormatQuestText(entry["T"])) end
+      if entry["T"] then
+        local formattedT = pfDatabase:FormatQuestText(entry["T"])
+        QuestLogQuestTitle:SetText(formattedT)
+        this.appliedTitle = formattedT
+      else
+        this.appliedTitle = curTitle
+      end
       if entry["O"] then QuestLogObjectivesText:SetText(pfDatabase:FormatQuestText(entry["O"])) end
       if entry["D"] then QuestLogQuestDescription:SetText(pfDatabase:FormatQuestText(entry["D"])) end
       QuestLogDetailScrollFrame:UpdateScrollChildRect()
+      this.appliedId = id
+      this.appliedLang = lang
+    else
+      this.appliedId = nil
+      this.appliedLang = nil
+      this.appliedTitle = nil
     end
   end)
 

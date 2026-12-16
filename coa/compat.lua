@@ -103,7 +103,14 @@ function pfDatabase:GetIDByName(name, db, partial, server)
       end
       return result
     end
-    -- Server scans may add new names after the static aliases were indexed.
+    -- Server scans may add new names after the static aliases were indexed;
+    -- skip the expensive O(N) full-table scan unless custom server data exists.
+    if pfCoA.chineseApplied and not server then
+      local sdb = pfQuest_server and pfQuest_server[db]
+      if not sdb or not next(sdb) then
+        return {}
+      end
+    end
     return originalGetID(self, name, db, partial, server)
   end
   local result = originalGetID(self, name, db, partial, server) or {}
@@ -293,6 +300,13 @@ local function translateObjectivePattern(trimmed)
   return nil
 end
 
+local function withPrefix(prefix, res)
+  if prefix ~= "" and string.sub(res, 1, #prefix) == prefix then
+    return res
+  end
+  return prefix .. res
+end
+
 function pfCoA.TranslateObjective(text)
   if not text or text == "" then return text end
   local cached = objCache[text]
@@ -316,28 +330,21 @@ function pfCoA.TranslateObjective(text)
   prefix = prefix or ""
   body = body or trimmed
 
-  local function withPrefix(res)
-    if prefix ~= "" and string.sub(res, 1, #prefix) == prefix then
-      return res
-    end
-    return prefix .. res
-  end
-
   local out = text
   local directFull = pfCoA.textZh and pfCoA.textZh[string.lower(trimmed)]
   local directBody = not directFull and body ~= trimmed and pfCoA.textZh and pfCoA.textZh[string.lower(body)]
   if directFull then
     out = directFull .. count
   elseif directBody then
-    out = withPrefix(directBody) .. count
+    out = withPrefix(prefix, directBody) .. count
   else
     local raw = string.gsub(body, "%s+[Ss]lain$", "")
     local cn = lookupEntityZh(body) or (raw ~= body and lookupEntityZh(raw))
     if cn then
-      out = withPrefix(cn) .. count
+      out = withPrefix(prefix, cn) .. count
     else
       local dyn = translateObjectivePattern(body)
-      if dyn then out = withPrefix(dyn) .. count end
+      if dyn then out = withPrefix(prefix, dyn) .. count end
     end
   end
 
@@ -569,5 +576,6 @@ frame:SetScript("OnUpdate", function(self)
       pfQuest.updateQuestLog = true
     end
     current:SetScript("OnUpdate", nil)
+    current:Hide()
   end
 end)

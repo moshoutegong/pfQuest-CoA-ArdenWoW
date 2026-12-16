@@ -1526,3 +1526,23 @@ pfDB["units"]["enUS"][239700]="Beauty"; if pfDB["units"]["enUS-tbc"] then pfDB["
 pfDB["units"]["zhCN"][239700]="如花"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239700]=nil end
 pfDB["units"]["enUS"][239705]="Ascendant Lord Obsidius"; if pfDB["units"]["enUS-tbc"] then pfDB["units"]["enUS-tbc"][239705]=nil end
 pfDB["units"]["zhCN"][239705]="升腾者领主奥西迪斯"; if pfDB["units"]["zhCN-tbc"] then pfDB["units"]["zhCN-tbc"][239705]=nil end
+
+-- Fix Great-father Winter is Here! (6961/7021/7024) title wrongly set to "暂无内容"
+for _, qid in ipairs({6961, 7021, 7024}) do
+  if pfDB["quests"]["zhCN"][qid] then
+    pfDB["quests"]["zhCN"][qid]["T"] = "冬天爷爷来了！"
+    if type(pfDB["quests"]["zhCN"][qid]["D"]) == "string" then
+      pfDB["quests"]["zhCN"][qid]["D"] = string.gsub(pfDB["quests"]["zhCN"][qid]["D"], "Smokywood Pastures", "烟林牧场")
+    end
+  end
+  if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][qid] = nil end
+end
+
+-- New Winter Veil quests (200169, 500000)
+pfDB["quests"]["enUS"][200169]={["D"]="There's an evil Yeti in the Alterac Mountains who has stolen ALL of the Winter's Veil presents in the city!$B$BPlease, you must return them. If you do not... well, just think of the children! It will be horrible!$B$BI will reward you for taking him down. His name is Frostclaw. Find him in the Alterac Mountains and slay him!",["O"]="Slay Frostclaw in the Alterac Mountains.",["T"]="Saving Winter's Veil!"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][200169]=nil end
+pfDB["quests"]["zhCN"][200169]={["D"]="奥特兰克山脉里有个邪恶的雪人，它偷走了城里所有的冬幕节礼物！$B$B拜托了，你必须把它们夺回来。要是找不回来的话……想想孩子们吧！那简直太可怕了！$B$B只要你消灭它，我就会给你奖励。它的名字叫霜爪，去奥特兰克山脉找到并击杀它！",["O"]="在奥特兰克山脉击杀霜爪。",["T"]="拯救冬幕节！"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][200169]=nil end
+pfCoA.imported[200169]=true; pfCoA.friendText[200169]=true
+
+pfDB["quests"]["enUS"][500000]={["D"]="Have a wondrous Winter Veil, $N!$B$BWhile most people enjoy the feast of Winter Veil, there are people out there who wish to see it canceled. Obviously, we must do everything we can to stop them from ruining Winter Veil.$B$BLocated in the Alterac Mountains, Grumpus resides in the snowy area waiting for the perfect time to strike. The amount of hatred he has for Winter Veil is too much and we must stop him!",["O"]="Travel to the Alterac Mountains and defeat Grumpus in order to save Winter Veil!",["T"]="Winter Veil Emergency: Grumpus!"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][500000]=nil end
+pfDB["quests"]["zhCN"][500000]={["D"]="愿你度过一个美妙的冬幕节，$N！$B$B虽然大多数人都在尽情享受冬幕节的盛宴，但外面总有人想方设法取消这个节日。显然，我们必须竭尽所能阻止他们破坏冬幕节。$B$B格鲁姆普斯就盘踞在奥特兰克山脉的雪地里，伺机而动。他对冬幕节的仇恨实在太深了，我们必须阻止他！",["O"]="前往奥特兰克山脉击败格鲁姆普斯，拯救冬幕节！",["T"]="冬幕节危机：格鲁姆普斯！"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][500000]=nil end
+pfCoA.imported[500000]=true; pfCoA.friendText[500000]=true

@@ -77,10 +77,11 @@ if type(QuestInfo_Display) == "function" then
     end
 
     local getTitle, getText = GetQuestLogTitle, GetQuestLogQuestText
+    local function swapFirstTitle(newT, oldT, ...)
+      return newT or oldT, ...
+    end
     GetQuestLogTitle = function(...)
-      local v = { getTitle(...) }
-      if zh.T then v[1] = zh.T end
-      return unpack(v, 1, 9)
+      return swapFirstTitle(zh.T, getTitle(...))
     end
     GetQuestLogQuestText = function(...)
       local desc, obj = getText(...)
@@ -151,6 +152,7 @@ end)
 -- the title / objective (the extended-log path above only sees opened extended
 -- quests). Same record format: { English title, objective, description }.
 local scanner = CreateFrame("Frame")
+scanner:Hide()
 local scanDelay
 local announced = 0
 
@@ -188,8 +190,9 @@ end
 -- quests you have, not on their progress). The short delay lets the new entry's
 -- text arrive in the log first. Quests already in the log: /pfcoascan.
 pcall(scanner.RegisterEvent, scanner, "QUEST_ACCEPTED")
-scanner:SetScript("OnEvent", function()
+scanner:SetScript("OnEvent", function(self)
   scanDelay = 2
+  self:Show()
 end)
 
 SLASH_PFCOASCAN1 = "/pfcoascan"
@@ -202,9 +205,10 @@ SlashCmdList.PFCOASCAN = function()
   end
 end
 scanner:SetScript("OnUpdate", function(self, elapsed)
-  if not scanDelay then return end
+  if not scanDelay then self:Hide() return end
   scanDelay = scanDelay - (elapsed or arg1 or 0)
   if scanDelay > 0 then return end
   scanDelay = nil
+  self:Hide()
   ScanQuestLog()
 end)

@@ -501,3 +501,7 @@ upsertData("quests",9302430,{["lvl"]=2,["start"]={["U"]={3143}},["end"]={["U"]={
 pfCoA.imported[9302430]=true; pfCoA.friendText[9302430]=true
 upsertData("quests",9302431,{["lvl"]=3,["start"]={["U"]={501296}},["end"]={["U"]={501296}}})
 pfCoA.imported[9302431]=true; pfCoA.friendText[9302431]=true
+upsertData("quests",200169,{["lvl"]=30,["min"]=27,["event"]=2,["start"]={["U"]={13418,13433}},["end"]={["U"]={13418,13433}}})
+pfCoA.imported[200169]=true; pfCoA.friendText[200169]=true
+upsertData("quests",500000,{["lvl"]=-1,["min"]=20,["event"]=2,["start"]={["U"]={13418,13433}},["end"]={["U"]={13418,13433}}})
+pfCoA.imported[500000]=true; pfCoA.friendText[500000]=true

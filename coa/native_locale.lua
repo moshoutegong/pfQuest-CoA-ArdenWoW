@@ -67,6 +67,7 @@ end
 -- Objectives retain counters and all non-name text.
 if type(GetQuestLogLeaderBoard) == "function" then
   local original = GetQuestLogLeaderBoard
+  pfCoA.GetQuestLogLeaderBoardRaw = original
   GetQuestLogLeaderBoard = function(objIndex, questIndex)
     local text, objType, finished = original(objIndex, questIndex)
     if text and pfCoA and type(pfCoA.TranslateObjective) == "function" then
@@ -201,6 +202,7 @@ local function normalizeLine(text)
 end
 
 
+local watchByTitle = {}
 local function translateWatchLines()
   local lines = _G.WATCHFRAME_QUESTLINES
   if type(lines) ~= "table" then return end
@@ -208,7 +210,8 @@ local function translateWatchLines()
 
   -- Displayed (translated) title -> zhCN objective, or false when the quest has
   -- none. Every tracked title is kept so it ends the previous quest's lines.
-  local byTitle, any = {}, false
+  for k in pairs(watchByTitle) do watchByTitle[k] = nil end
+  local any = false
   for w = 1, (GetNumQuestWatches() or 0) do
     local index = GetQuestIndexForWatch(w)
     if index and index > 0 then
@@ -216,10 +219,10 @@ local function translateWatchLines()
       local shownTitle = normalizeLine((GetQuestLogTitle(index)))
       if shownTitle and shownTitle ~= "" then
         if zh and zh.O then
-          byTitle[shownTitle] = formatQuestText(zh.O)
+          watchByTitle[shownTitle] = formatQuestText(zh.O)
           any = true
-        elseif byTitle[shownTitle] == nil then
-          byTitle[shownTitle] = false
+        elseif watchByTitle[shownTitle] == nil then
+          watchByTitle[shownTitle] = false
         end
       end
     end
@@ -228,15 +231,17 @@ local function translateWatchLines()
 
   local current -- zhCN objective of the quest whose lines we are walking
   for _, line in ipairs(lines) do
-    local fs = line and line.text
-    local text = fs and fs.GetText and fs:GetText()
-    if text and text ~= "" and (not line.IsShown or line:IsShown()) then
-      local key = normalizeLine(text)
-      if byTitle[key] ~= nil then
-        current = byTitle[key] or nil
-      elseif current and isStillEnglish(key) then
-        local color = string.match(text, "^(|c%x%x%x%x%x%x%x%x)")
-        fs:SetText(color and (color .. current .. "|r") or current)
+    if line and (not line.IsShown or line:IsShown()) then
+      local fs = line.text
+      local text = fs and fs.GetText and fs:GetText()
+      if text and text ~= "" then
+        local key = normalizeLine(text)
+        if watchByTitle[key] ~= nil then
+          current = watchByTitle[key] or nil
+        elseif current and isStillEnglish(key) then
+          local color = string.match(text, "^(|c%x%x%x%x%x%x%x%x)")
+          fs:SetText(color and (color .. current .. "|r") or current)
+        end
       end
     end
   end
@@ -291,6 +296,60 @@ local function hookFirstName(apiName, kind)
   end
 end
 
+local WINTER_VEIL_GW_NPCS = {
+  ["Kaymard Copperpinch"] = true, ["凯玛德·考伯宾奇"] = true,
+  ["Nardstrum Copperpinch"] = true, ["纳德斯特鲁姆·考伯宾奇"] = true,
+  ["Whulwert Copperpinch"] = true, ["乌尔沃特·考伯宾奇"] = true,
+  ["Great-father Winter"] = true, ["冬天爷爷"] = true,
+  ["Greatfather Winter"] = true,
+}
+
+local function isWinterVeilGwNpc()
+  local npcRaw = UnitName and UnitName("npc")
+  if not npcRaw then return false end
+  if WINTER_VEIL_GW_NPCS[npcRaw] then return true end
+  local npcZh = translateName("units", npcRaw)
+  return npcZh and WINTER_VEIL_GW_NPCS[npcZh] or false
+end
+
+local function translateGossipTitle(title)
+  if type(title) ~= "string" or title == "" then return title end
+  if title == "暂无内容" and isWinterVeilGwNpc() then
+    return "冬天爷爷来了！"
+  end
+  return translateName("quests", title)
+end
+
+local rawGetTitleText = GetTitleText
+
+local function currentDetailQuestZh()
+  local qid = type(GetQuestID) == "function" and tonumber(GetQuestID()) or nil
+  local zh = qid and zhQuest(qid)
+  if zh then return zh end
+  local enTitle = type(rawGetTitleText) == "function" and rawGetTitleText() or nil
+  if type(enTitle) == "string" and enTitle ~= "" and pfDatabase and type(pfDatabase.GetIDByName) == "function" then
+    local matches = pfDatabase:GetIDByName(enTitle, "quests")
+    if type(matches) == "table" then
+      for id in pairs(matches) do
+        local z = zhQuest(id)
+        if z then return z end
+      end
+    end
+  end
+  return nil
+end
+
+local function formatDetailText(text)
+  local out = formatQuestText(text)
+  if type(out) == "string" and type(UnitName) == "function" then
+    local player = UnitName("player")
+    if player and player ~= "" then
+      out = string.gsub(out, "%$[Nn]", player)
+    end
+  end
+  return out
+end
+
 hookFirstName("GetTitleText", "quests")
 hookFirstName("GetActiveTitle", "quests")
 hookFirstName("GetAvailableTitle", "quests")
@@ -298,6 +357,57 @@ hookFirstName("GetAbandonQuestName", "quests")
 hookFirstName("GetQuestLogChoiceInfo", "items")
 hookFirstName("GetQuestLogRewardInfo", "items")
 hookFirstName("GetQuestItemInfo", "items")
+
+if type(GetQuestText) == "function" then
+  local origGetQuestText = GetQuestText
+  GetQuestText = function(...)
+    local text = origGetQuestText(...)
+    if isStillEnglish(text) then
+      local zh = currentDetailQuestZh()
+      if zh and type(zh.D) == "string" and zh.D ~= "" then
+        return formatDetailText(zh.D)
+      end
+    end
+    return text
+  end
+end
+
+if type(GetObjectiveText) == "function" then
+  local origGetObjectiveText = GetObjectiveText
+  GetObjectiveText = function(...)
+    local text = origGetObjectiveText(...)
+    if isStillEnglish(text) then
+      local zh = currentDetailQuestZh()
+      if zh and type(zh.O) == "string" and zh.O ~= "" then
+        return formatDetailText(zh.O)
+      end
+    end
+    return text
+  end
+end
+
+local function translateGossipArgs(...)
+  local n = select("#", ...)
+  if n == 0 then return end
+  local res = { ... }
+  for i = 1, n do
+    if type(res[i]) == "string" then
+      res[i] = translateGossipTitle(res[i])
+    end
+  end
+  return unpack(res, 1, n)
+end
+
+local function hookGossipQuestList(apiName)
+  local original = _G[apiName]
+  if type(original) ~= "function" then return end
+  _G[apiName] = function(...)
+    return translateGossipArgs(original(...))
+  end
+end
+
+hookGossipQuestList("GetGossipAvailableQuests")
+hookGossipQuestList("GetGossipActiveQuests")
 
 local function itemIDFromLink(link)
   if type(link) == "number" then return link end
@@ -415,34 +525,47 @@ local function translateQuestChoiceText(text)
   if not lead then
     lead, body = "", text
   end
-  local core, tail = string.match(body, "^(.-)(|r)$")
-  if not core then
-    core, tail = body, ""
+  local trimmed = string.match(body, "^%s*(.-)%s*$") or body
+  local statusTail = ""
+  while true do
+    local b, t = string.match(trimmed, "^(.-)(%s*|r)$")
+    if not b then b, t = string.match(trimmed, "^(.-)(%s*|c%x%x%x%x%x%x%x%x)$") end
+    if not b then b, t = string.match(trimmed, "^(.-)(%s*%([^()]+%))$") end
+    if not b then b, t = string.match(trimmed, "^(.-)(%s*（[^（）]+）)$") end
+    if not b or b == "" then break end
+    trimmed = b
+    statusTail = t .. statusTail
   end
-  local trimmed = string.match(core, "^%s*(.-)%s*$") or core
+  if trimmed == "暂无内容" and isWinterVeilGwNpc() then
+    return lead .. "冬天爷爷来了！" .. statusTail
+  end
   local cn = translateName("quests", trimmed)
   if cn and cn ~= trimmed then
-    return lead .. cn .. tail
+    return lead .. cn .. statusTail
   end
   return nil
 end
 
 local function translateGossipAndGreeting()
-  for i = 1, 32 do
-    local btn = _G["GossipTitleButton" .. i]
-    if btn and btn:IsShown() and (btn.type == "Available" or btn.type == "Active") then
-      local cn = translateQuestChoiceText(btn:GetText())
-      if cn then
-        setDisplayText(btn, cn)
+  if _G.GossipFrame and _G.GossipFrame:IsShown() then
+    for i = 1, 32 do
+      local btn = _G["GossipTitleButton" .. i]
+      if btn and btn:IsShown() and (btn.type == "Available" or btn.type == "Active") then
+        local cn = translateQuestChoiceText(btn:GetText())
+        if cn then
+          setDisplayText(btn, cn)
+        end
       end
     end
   end
-  for i = 1, 32 do
-    local btn = _G["QuestTitleButton" .. i]
-    if btn and btn:IsShown() then
-      local cn = translateQuestChoiceText(btn:GetText())
-      if cn then
-        setDisplayText(btn, cn)
+  if _G.QuestFrameGreetingPanel and _G.QuestFrameGreetingPanel:IsShown() then
+    for i = 1, 32 do
+      local btn = _G["QuestTitleButton" .. i]
+      if btn and btn:IsShown() then
+        local cn = translateQuestChoiceText(btn:GetText())
+        if cn then
+          setDisplayText(btn, cn)
+        end
       end
     end
   end
@@ -528,7 +651,7 @@ local function hookCallBoard()
   end
 end
 
-local function updateNativeNames()
+local function updateUnitFrames()
   translateUnitFrame("target", "TargetFrameTextureFrameName", "TargetFrameTextureFrameNameText")
   translateUnitFrame("focus", "FocusFrameTextureFrameName", "FocusFrameTextureFrameNameText")
   translateUnitFrame("targettarget", "TargetFrameToTTextureFrameName", "TargetFrameToTTextureFrameNameText")
@@ -536,14 +659,20 @@ local function updateNativeNames()
   for i = 1, 4 do
     translateUnitFrame("boss" .. i, "Boss" .. i .. "TargetFrameTextureFrameName")
   end
+end
 
+local function updateNpcAndGossip()
   local npcName = unitChineseName("npc")
   if npcName then
     setDisplayText(_G.QuestFrameNpcNameText, npcName)
     setDisplayText(_G.GossipFrameNpcNameText, npcName)
   end
-
   translateGossipAndGreeting()
+end
+
+local function updateNativeNames()
+  updateUnitFrames()
+  updateNpcAndGossip()
   hookCallBoard()
 end
 
@@ -563,6 +692,8 @@ if type(hooksecurefunc) == "function" and type(UnitFrame_Update) == "function" t
   end)
 end
 
+local dirtyUnits, dirtyNpc, dirtyCallBoard = false, false, false
+
 local timer = CreateFrame("Frame")
 timer:Hide()
 timer:SetScript("OnUpdate", function(self, elapsed)
@@ -570,13 +701,23 @@ timer:SetScript("OnUpdate", function(self, elapsed)
   if self.elapsed < 0.02 then return end
   self:Hide()
   self.elapsed = 0
-  updateNativeNames()
+  if dirtyUnits then dirtyUnits = false; updateUnitFrames() end
+  if dirtyNpc then dirtyNpc = false; updateNpcAndGossip() end
+  if dirtyCallBoard then dirtyCallBoard = false; hookCallBoard() end
 end)
 
-local function queueNativeUpdate()
+local function queueNativeUpdate(units, npc, callBoard)
+  if units then dirtyUnits = true end
+  if npc then dirtyNpc = true end
+  if callBoard then dirtyCallBoard = true end
   timer.elapsed = 0
   timer:Show()
 end
+
+local UNIT_EVENT_FILTER = {
+  target = true, focus = true, targettarget = true, focustarget = true,
+  boss1 = true, boss2 = true, boss3 = true, boss4 = true, player = true,
+}
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({
@@ -587,7 +728,25 @@ for _, event in ipairs({
 }) do
   events:RegisterEvent(event)
 end
-events:SetScript("OnEvent", queueNativeUpdate)
+events:SetScript("OnEvent", function(self, ev, unit)
+  if ev == "UNIT_TARGET" or ev == "UNIT_NAME_UPDATE" then
+    if not unit or not UNIT_EVENT_FILTER[unit] then return end
+    queueNativeUpdate(true, false, false)
+  elseif ev == "PLAYER_TARGET_CHANGED" or ev == "PLAYER_FOCUS_CHANGED" or ev == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
+    queueNativeUpdate(true, false, false)
+  elseif ev == "QUEST_GREETING" or ev == "QUEST_DETAIL" or ev == "QUEST_PROGRESS" or ev == "QUEST_COMPLETE" or ev == "GOSSIP_SHOW" then
+    queueNativeUpdate(false, true, false)
+  elseif ev == "CALLBOARD_VIEW_UPDATED" then
+    queueNativeUpdate(false, false, true)
+  elseif ev == "PLAYER_LOGIN" then
+    self:UnregisterEvent("PLAYER_LOGIN")
+    queueNativeUpdate(true, false, true)
+  elseif ev == "ADDON_LOADED" then
+    if _G.CallBoardUI and not _G.CallBoardUI._pfCoAOnShowHooked then
+      queueNativeUpdate(false, false, true)
+    end
+  end
+end)
 
 pfCoA.nativeLocale = {
   version = 2,

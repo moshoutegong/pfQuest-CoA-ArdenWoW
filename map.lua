@@ -791,6 +791,7 @@ function pfMap:UpdateNode(frame, node, color, obj)
   end
 
   frame.node = node
+  frame._nodeColor = color
 end
 
 function pfMap:UpdateNodes()
@@ -891,7 +892,8 @@ function pfMap:UpdateMinimap()
   xPlayer, yPlayer = xPlayer * 100, yPlayer * 100
 
   -- refresh immediately on movement/zoom/node updates; otherwise fallback every 5s
-  if not pfMap.minimapDirty and this.xPlayer == xPlayer and this.yPlayer == yPlayer and this.mZoom == mZoom then
+  local forceNodeUpdate = pfMap.minimapDirty
+  if not forceNodeUpdate and this.xPlayer == xPlayer and this.yPlayer == yPlayer and this.mZoom == mZoom then
     if ( this.tick or 5) > GetTime() then return else this.tick = GetTime() + 5 end
   end
   pfMap.minimapDirty = nil
@@ -906,66 +908,85 @@ function pfMap:UpdateMinimap()
   local xScale = mapZoom / mapWidth
   local yScale = mapZoom / mapHeight
 
-  local xDraw = pfMap.drawlayer:GetWidth() / xScale / 100
-  local yDraw = pfMap.drawlayer:GetHeight() / yScale / 100
+  local drawW = pfMap.drawlayer:GetWidth()
+  local drawH = pfMap.drawlayer:GetHeight()
+  local halfW = drawW * 0.5
+  local halfH = drawH * 0.5
+  local maxW = halfW - 8
+  local maxH = halfH - 8
+  local maxRSq = maxW * maxW
+  local xDraw = drawW / xScale / 100
+  local yDraw = drawH / yScale / 100
+  local isSquare = pfUI.minimap and true or false
+  local showClusterMini = pfQuest_config["showclustermini"] ~= "0"
+  local showSpawnMini = pfQuest_config["showspawnmini"] ~= "0"
+  local rotate = pfQuestCompat.rotateMinimap
+  local sinFacing, cosFacing
+  if rotate then
+    local facing = pfQuestCompat.GetPlayerFacing()
+    sinFacing = sin(facing)
+    cosFacing = cos(facing)
+  end
 
   local i = 1
+  local hasMinimap = minimap_sizes[mapID] and pfMap:HasMinimap(mapID)
 
   -- refresh all nodes
-  for addon, data in pairs(pfMap.nodes) do
-    -- hide minimap nodes in continent view
-    if data[mapID] and minimap_sizes[mapID] and pfMap:HasMinimap(mapID) then
-      for coords, node in pairs(data[mapID]) do
-        local x, y
-        if coord_cache[coords] then
-          x, y = coord_cache[coords][1], coord_cache[coords][2]
-        else
-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
-          x, y = strx + 0, stry + 0
-          coord_cache[coords] = { x, y }
-        end
-
-        local xPos = ( x - xPlayer) * xDraw
-        local yPos = ( y - yPlayer) * yDraw
-
-        if pfQuestCompat.rotateMinimap then
-          -- TODO: this part is broken and does not work yet.
-          local sinFacing = sin(pfQuestCompat.GetPlayerFacing())
-          local cosFacing = cos(pfQuestCompat.GetPlayerFacing())
-
-          local dx, dy = xPos, -yPos
-          xPos = (dx * cosFacing) + (dy * sinFacing)
-          yPos = -((-dx * sinFacing) + (dy * cosFacing))
-        end
-
-        local display = nil
-        if pfUI.minimap then
-          display = ( abs(xPos) + 8 < pfMap.drawlayer:GetWidth() / 2 and abs(yPos) + 8 < pfMap.drawlayer:GetHeight()/2 ) and true or nil
-        else
-          local distance = sqrt(xPos * xPos + yPos * yPos)
-          display = ( distance + 8 < pfMap.drawlayer:GetWidth() / 2 ) and true or nil
-        end
-
-        if display then
-          if not pfMap.mpins[i] then
-            pfMap.mpins[i] = pfMap:BuildNode(nodename .. i, pfMap.drawlayer)
-          end
-
-          pfMap:UpdateNode(pfMap.mpins[i], node, color, "minimap")
-
-          pfMap.mpins[i].hl:Hide()
-
-          if pfQuest_config["showclustermini"] == "0" and pfMap.mpins[i].cluster then
-            pfMap.mpins[i]:Hide()
-          elseif pfQuest_config["showspawnmini"] == "0" and addon == "PFQUEST" and not pfMap.mpins[i].texture then
-            pfMap.mpins[i]:Hide()
+  if hasMinimap then
+    for addon, data in pairs(pfMap.nodes) do
+      -- hide minimap nodes in continent view
+      if data[mapID] then
+        for coords, node in pairs(data[mapID]) do
+          local c = coord_cache[coords]
+          local x, y
+          if c then
+            x, y = c[1], c[2]
           else
-            pfMap.mpins[i]:ClearAllPoints()
-            pfMap.mpins[i]:SetPoint("CENTER", pfMap.drawlayer, "CENTER", xPos, -yPos)
-            pfMap.mpins[i]:Show()
+            local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+            x, y = strx + 0, stry + 0
+            coord_cache[coords] = { x, y }
           end
 
-          i = i + 1
+          local xPos = ( x - xPlayer) * xDraw
+          local yPos = ( y - yPlayer) * yDraw
+
+          if rotate then
+            local dx, dy = xPos, -yPos
+            xPos = (dx * cosFacing) + (dy * sinFacing)
+            yPos = -((-dx * sinFacing) + (dy * cosFacing))
+          end
+
+          local display
+          if isSquare then
+            display = ( abs(xPos) < maxW and abs(yPos) < maxH )
+          else
+            display = ( abs(xPos) < maxW and abs(yPos) < maxW and (xPos * xPos + yPos * yPos) < maxRSq )
+          end
+
+          if display then
+            local pin = pfMap.mpins[i]
+            if not pin then
+              pin = pfMap:BuildNode(nodename .. i, pfMap.drawlayer)
+              pfMap.mpins[i] = pin
+            end
+
+            if forceNodeUpdate or pin.node ~= node or pin._nodeColor ~= color then
+              pfMap:UpdateNode(pin, node, color, "minimap")
+              pin.hl:Hide()
+            end
+
+            if not showClusterMini and pin.cluster then
+              pin:Hide()
+            elseif not showSpawnMini and addon == "PFQUEST" and not pin.texture then
+              pin:Hide()
+            else
+              pin:ClearAllPoints()
+              pin:SetPoint("CENTER", pfMap.drawlayer, "CENTER", xPos, -yPos)
+              pin:Show()
+            end
+
+            i = i + 1
+          end
         end
       end
     end
@@ -1008,23 +1029,25 @@ pfMap:SetScript("OnUpdate", function()
     fps = math.max(.2, GetFramerate() / 30)
 
     for frame, data in pairs(pfMap.highlightdb) do
-      local highlight = pfMap.highlightdb[frame][pfMap.highlight] and true or nil
+      if frame:IsShown() then
+        local highlight = data[pfMap.highlight] and true or nil
 
-      if hidecluster and frame.cluster then
-        -- hide clusters
-        transition = frame:Animate(frame.defsize, 0, fps) or transition
-      elseif highlight then
-        -- zoom node
-        transition = frame:Animate((frame.texture and frame.defsize + 4 or frame.defsize), 1, fps) or transition
-      elseif not highlight and pfMap.highlight then
-        -- fade node
-        transition = frame:Animate(frame.defsize, tonumber(pfQuest_config["nodefade"]) or 0.3, fps) or transition
-      elseif frame.texture or frame.cluster then
-        -- defaults for textured nodes
-        transition = frame:Animate(frame.defsize, 1, fps) or transition
-      else
-        -- defaults
-        transition = frame:Animate(frame.defsize, frame.defalpha, fps) or transition
+        if hidecluster and frame.cluster then
+          -- hide clusters
+          transition = frame:Animate(frame.defsize, 0, fps) or transition
+        elseif highlight then
+          -- zoom node
+          transition = frame:Animate((frame.texture and frame.defsize + 4 or frame.defsize), 1, fps) or transition
+        elseif not highlight and pfMap.highlight then
+          -- fade node
+          transition = frame:Animate(frame.defsize, tonumber(pfQuest_config["nodefade"]) or 0.3, fps) or transition
+        elseif frame.texture or frame.cluster then
+          -- defaults for textured nodes
+          transition = frame:Animate(frame.defsize, 1, fps) or transition
+        else
+          -- defaults
+          transition = frame:Animate(frame.defsize, frame.defalpha, fps) or transition
+        end
       end
     end
   end

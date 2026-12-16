@@ -171,21 +171,23 @@ pfQuest.route.IsTarget = function(node)
   return nil
 end
 
-local lastpos, completed = 0, 0
+local lastpos, completed, lastWorldMapShown = 0, 0, false
 local function sortfunc(a,b) return a[4] < b[4] end
 pfQuest.route:SetScript("OnUpdate", function()
   local xplayer, yplayer = GetPlayerMapPosition("player")
   local wrongmap = xplayer == 0 and yplayer == 0 and true or nil
   local curpos = xplayer + yplayer
+  local worldMapShown = WorldMapFrame and WorldMapFrame:IsShown() and true or false
 
-  -- limit distance and route updates when standing still
-  if ( this.tick or 5) > GetTime() and lastpos == curpos then return else this.tick = GetTime() + 2 end
+  -- limit distance and route updates when standing still and map visibility unchanged
+  if ( this.tick or 5) > GetTime() and lastpos == curpos and lastWorldMapShown == worldMapShown then return else this.tick = GetTime() + 2 end
 
   -- limit to a maximum of each .1 seconds even on position change
   if ( this.throttle or .2) > GetTime() then return else this.throttle = GetTime() + .1 end
 
-  -- save current position
+  -- save current position and map state
   lastpos = curpos
+  lastWorldMapShown = worldMapShown
 
   -- update distances to player
   for id, data in pairs(this.coords) do
@@ -282,12 +284,14 @@ pfQuest.route:SetScript("OnUpdate", function()
     ClearPath(playerpath)
     ClearPath(mplayerpath)
   else
-    -- draw player-to-object path
-    ClearPath(playerpath)
-    ClearPath(mplayerpath)
-    DrawLine(playerpath,xplayer*100,yplayer*100,this.coords[1][1],this.coords[1][2],true)
+    -- only draw world map player-to-object path when world map is visible
+    if worldMapShown then
+      ClearPath(playerpath)
+      DrawLine(playerpath,xplayer*100,yplayer*100,this.coords[1][1],this.coords[1][2],true)
+    end
 
     -- also draw minimap path if enabled
+    ClearPath(mplayerpath)
     if pfQuest_config["routeminimap"] == "1" then
       DrawLine(mplayerpath,xplayer*100,yplayer*100,this.coords[1][1],this.coords[1][2],true,true)
     end
@@ -319,8 +323,8 @@ pfQuest.route.arrow:SetScript("OnDragStop", function()
   this:StopMovingOrSizing()
 end)
 
-local invalid, lasttarget
-local xplayer, yplayer, wrongmap, wrongmap
+local invalid, lasttarget, target, cell
+local xplayer, yplayer, wrongmap
 local xDelta, yDelta, dir, angle
 local player, perc, column, row, xstart, ystart, xend, yend
 local area, alpha, texalpha, color

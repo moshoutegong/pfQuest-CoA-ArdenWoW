@@ -219,20 +219,24 @@ pfDatabase.itemlist:SetScript("OnUpdate", function()
     end
   end
 
-  -- find new items
+  -- find new and removed quest-relevant items, then refresh questlog once
+  local questChanged = false
   for item in pairs(this.db) do
     if not previous[item] and this.registry[item] then
       pfQuest.questlog[this.registry[item]] = nil
-      pfQuest:UpdateQuestlog()
+      questChanged = true
     end
   end
 
-  -- find removed items
   for item in pairs(previous) do
     if not this.db[item] and this.registry[item] then
       pfQuest.questlog[this.registry[item]] = nil
-      pfQuest:UpdateQuestlog()
+      questChanged = true
     end
+  end
+
+  if questChanged then
+    pfQuest:UpdateQuestlog()
   end
 
   this:Hide()
