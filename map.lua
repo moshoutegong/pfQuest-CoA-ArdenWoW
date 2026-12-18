@@ -284,6 +284,46 @@ function pfMap:ShowTooltip(meta, tooltip)
       end
     end
 
+    if not catch and meta["questid"] and pfCoA and pfCoA.GetExtendedQuest then
+      local ext = pfCoA.GetExtendedQuest(meta["questid"])
+      if ext then
+        catch = true
+        local numObj = ext.entries and #ext.entries or 0
+        local symbol = (ext.complete or numObj == 0) and "|cff555555[|cffffcc00?|cff555555]|r " or "|cff555555[|cffffcc00!|cff555555]|r "
+        tooltip:AddLine(symbol .. meta["quest"], 1, 1, 0)
+        if ext.entries then
+          for i = 1, numObj do
+            local entry = ext.entries[i]
+            local objNum, objNeeded, _, objType = pfCoA.GetExtendedObjectiveProgress(ext, entry)
+            if (entry.type == "c" or entry.type == "t" or entry.type == "g") and objNeeded > 0 then
+              local matched = (meta["spawnid"] and entry.id == tonumber(meta["spawnid"]))
+                or (meta["spawn"] and entry.text == meta["spawn"])
+                or (pfCoA.EntityMatches and pfCoA.EntityMatches("units", meta["spawnid"], entry.text))
+              if matched then
+                catch_obj = true
+                local r, g, b = pfMap.tooltip:GetColor(objNum, objNeeded)
+                tooltip:AddLine("|cffaaaaaa- |r" .. (meta["spawn"] or entry.text) .. ": " .. objNum .. "/" .. objNeeded, r, g, b)
+              end
+            elseif entry.type == "i" and table.getn(meta["item"]) > 0 and objNeeded > 0 then
+              local zhItem = pfDB and pfDB["items"] and pfDB["items"]["zhCN"] and pfDB["items"]["zhCN"][entry.id]
+              for mid, item in pairs(meta["item"]) do
+                if item == entry.text or item == zhItem or item == pfCoA.TranslateObjective(entry.text) then
+                  catch_obj = true
+                  local r, g, b = pfMap.tooltip:GetColor(objNum, objNeeded)
+                  if meta["sellcount"] then
+                    local sellcount = tonumber(meta["sellcount"]) > 0 and " |cff555555[|cffcccccc" .. meta["sellcount"] .. "x" .. "|cff555555]" or ""
+                    tooltip:AddLine("|cffaaaaaa- |r" .. pfQuest_Loc["Buy"] .. ": " .. item .. ": " .. objNum .. "/" .. objNeeded .. sellcount, r, g, b)
+                  else
+                    tooltip:AddLine("|cffaaaaaa- |r" .. item .. ": " .. objNum .. "/" .. objNeeded .. pfCoA.DropSuffix(meta["droprate"]), r, g, b)
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+
     if not catch then
       tooltip:AddLine("|cff555555[|cffffcc00!|cff555555]|r " .. meta["quest"], 1, 1, .7)
     end
@@ -369,14 +409,21 @@ end
 
 function pfMap:ShowMapID(map)
   if map then
-    if ToggleWorldMap then
-      -- vanilla & tbc
-      if not WorldMapFrame:IsShown() then
+    if not WorldMapFrame:IsShown() then
+      if ToggleWorldMap then
+        -- vanilla & tbc
         ToggleWorldMap()
+      elseif InCombatLockdown and InCombatLockdown() then
+        -- WorldMapFrame is protected in combat on WotLK 3.3.5a
+        if DEFAULT_CHAT_FRAME then
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest|r 战斗中无法自动打开世界地图，请按 M 打开地图查看点位。")
+        end
+      elseif ShowUIPanel then
+        -- wotlk: use Blizzard's UIPanel manager so QuestLogFrame and action bars hide cleanly
+        ShowUIPanel(WorldMapFrame)
+      else
+        WorldMapFrame:Show()
       end
-    else
-      -- wotlk
-      WorldMapFrame:Show()
     end
 
     pfMap:SetMapByID(map)
@@ -1080,16 +1127,14 @@ pfMap:SetScript("OnUpdate", function()
   end
 end)
 
--- only hook for 3.3.5
-if compat.client >= 30300 then
-  -- Initialize a variable to track the previous clicked title
+-- only hook for 3.3.5 (use hooksecurefunc to avoid tainting WorldMapFrame)
+if compat.client >= 30300 and type(WorldMapQuestFrame_OnMouseUp) == "function" then
   local previousTitle = nil
-  -- Highlight Map Quest Log Selection Nodes
-  local pfHookWorldMapQuestFrame_OnMouseUp = WorldMapQuestFrame_OnMouseUp
-  WorldMapQuestFrame_OnMouseUp = function(self)
-    pfHookWorldMapQuestFrame_OnMouseUp(self)
-    WorldMapBlobFrame:Hide()
-    WorldMapFrame_ClearQuestPOIs()
+  hooksecurefunc("WorldMapQuestFrame_OnMouseUp", function(self)
+    if not InCombatLockdown or not InCombatLockdown() then
+      if WorldMapBlobFrame then WorldMapBlobFrame:Hide() end
+      if WorldMapFrame_ClearQuestPOIs then WorldMapFrame_ClearQuestPOIs() end
+    end
     if not IsShiftKeyDown() then
       pfMap.highlight = nil
       local questLogIndex = GetQuestLogSelection()
@@ -1097,16 +1142,14 @@ if compat.client >= 30300 then
 
       if title then
         if previousTitle == title then
-          -- Reset the highlight if the same title is clicked again
           pfMap.highlight = nil
           previousTitle = nil
         else
-          -- Logic for highlighting nodes associated with the clicked quest
           pfMap.highlight = title
           previousTitle = title
           pfMap.queue_update = GetTime()
         end
       end
     end
-  end
+  end)
 end

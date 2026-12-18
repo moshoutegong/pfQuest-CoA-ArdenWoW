@@ -54,9 +54,11 @@ local function formatQuestText(text)
   return (string.gsub(text, "%$[Bb]", "\n"))
 end
 
--- Latin text with no multi-byte (CJK) characters, i.e. not yet localized.
+-- Latin text with no CJK (U+4E00..U+9FFF, UTF-8 0xE4..0xE9) characters, i.e. not yet localized.
+-- Note: do NOT reject 0x80..0xFF broadly, because English quest text often contains UTF-8 curly
+-- apostrophes/dashes (e.g. "Hive’Zora" = \226\128\153).
 local function isStillEnglish(text)
-  return type(text) == "string" and text:find("%a") ~= nil and not text:find("[\128-\255]")
+  return type(text) == "string" and text:find("%a") ~= nil and not text:find("[\228-\233][\128-\191][\128-\191]")
 end
 
 local function zhQuest(questID)
@@ -239,8 +241,23 @@ local function translateWatchLines()
         if watchByTitle[key] ~= nil then
           current = watchByTitle[key] or nil
         elseif current and isStillEnglish(key) then
-          local color = string.match(text, "^(|c%x%x%x%x%x%x%x%x)")
-          fs:SetText(color and (color .. current .. "|r") or current)
+          local replacement
+          if string.find(key, "%d+%s*/%s*%d+") then
+            local tr = pfCoA and type(pfCoA.TranslateObjective) == "function" and pfCoA.TranslateObjective(key)
+            if tr and tr ~= key then replacement = tr end
+          else
+            replacement = current
+          end
+          if replacement then
+            local color = string.match(text, "^(|c%x%x%x%x%x%x%x%x)")
+            fs:SetText(color and (color .. replacement .. "|r") or replacement)
+            if line.SetHeight and fs.GetHeight then
+              local h = fs:GetHeight()
+              if h and h > 0 then
+                line:SetHeight(math.max(h + 2, 14))
+              end
+            end
+          end
         end
       end
     end
@@ -449,6 +466,86 @@ local function translateUnitTooltip(tooltip)
   if name then setDisplayText(_G[name .. "TextLeft1"], translated) end
 end
 
+local WRAP_PUNCT = {
+  ["。"] = true, ["！"] = true, ["？"] = true, ["，"] = true,
+  ["；"] = true, ["、"] = true, ["："] = true, [" "] = true,
+}
+
+local function wrapTooltipParagraph(para, maxUnits)
+  if type(para) ~= "string" or #para <= maxUnits then return para end
+  local out = {}
+  local lineStart = 1
+  local lastBreak, unitsAfterBreak = nil, 0
+  local units = 0
+  local i, len = 1, #para
+  while i <= len do
+    local b = string.byte(para, i)
+    local step, w
+    if b < 128 then
+      step, w = 1, 1
+    elseif b < 224 then
+      step, w = 2, 1
+    elseif b < 240 then
+      step, w = 3, 2
+    else
+      step, w = 4, 2
+    end
+    local ch = string.sub(para, i, i + step - 1)
+    units = units + w
+    if lastBreak then unitsAfterBreak = unitsAfterBreak + w end
+    if WRAP_PUNCT[ch] then
+      lastBreak = i + step - 1
+      unitsAfterBreak = 0
+    end
+    if units >= maxUnits and i + step <= len then
+      if lastBreak and lastBreak >= lineStart and (units - unitsAfterBreak) >= (maxUnits * 0.5) then
+        out[#out + 1] = string.sub(para, lineStart, lastBreak)
+        lineStart = lastBreak + 1
+        units = unitsAfterBreak
+      else
+        out[#out + 1] = string.sub(para, lineStart, i + step - 1)
+        lineStart = i + step
+        units = 0
+      end
+      lastBreak = nil
+      unitsAfterBreak = 0
+    end
+    i = i + step
+  end
+  if lineStart <= len then
+    out[#out + 1] = string.sub(para, lineStart, len)
+  end
+  return table.concat(out, "\n")
+end
+
+local function wrapTooltipText(text, maxUnits)
+  if type(text) ~= "string" or text == "" then return text end
+  maxUnits = maxUnits or 52
+  if not string.find(text, "\n", 1, true) then
+    return wrapTooltipParagraph(text, maxUnits)
+  end
+  local parts = {}
+  local pos = 1
+  while true do
+    local nl = string.find(text, "\n", pos, true)
+    if not nl then
+      parts[#parts + 1] = wrapTooltipParagraph(string.sub(text, pos), maxUnits)
+      break
+    end
+    parts[#parts + 1] = wrapTooltipParagraph(string.sub(text, pos, nl - 1), maxUnits)
+    pos = nl + 1
+  end
+  return table.concat(parts, "\n")
+end
+
+local function setTooltipWrappedText(fs, text, maxUnits)
+  if not fs or type(text) ~= "string" or text == "" then return end
+  if type(fs.SetNonSpaceWrap) == "function" then
+    fs:SetNonSpaceWrap(true)
+  end
+  setDisplayText(fs, wrapTooltipText(text, maxUnits or 52))
+end
+
 local function translateQuestTooltip(tooltip, link)
   if not tooltip or type(link) ~= "string" then return end
   local qid = tonumber(string.match(link, "quest:(%d+)"))
@@ -469,15 +566,17 @@ local function translateQuestTooltip(tooltip, link)
         if bullet and rest then
           local tr = pfCoA and type(pfCoA.TranslateObjective) == "function" and pfCoA.TranslateObjective(rest)
           if tr and tr ~= rest then
-            setDisplayText(fs, bullet .. tr)
-          elseif isStillEnglish(rest) and zh and zh.O
+            setTooltipWrappedText(fs, bullet .. tr, 52)
+          elseif isStillEnglish(rest) and not replacedBody and zh and zh.O
               and not string.find(rest, "\195\151%s*%d+")
               and not string.find(rest, "%d+%s*/%s*%d+") then
-            setDisplayText(fs, bullet .. formatQuestText(zh.O))
+            setTooltipWrappedText(fs, bullet .. formatQuestText(zh.O), 52)
           end
         elseif isStillEnglish(text) and not replacedBody and zh and zh.O then
-          setDisplayText(fs, formatQuestText(zh.O))
+          setTooltipWrappedText(fs, formatQuestText(zh.O), 52)
           replacedBody = true
+        elseif string.find(text, "[\228-\233][\128-\191][\128-\191]") and #text > 72 and not string.find(text, "\n", 1, true) then
+          setTooltipWrappedText(fs, text, 52)
         end
       end
     end
@@ -571,11 +670,42 @@ local function translateGossipAndGreeting()
   end
 end
 
+local function translateCallBoardRewardTooltip()
+  local tooltip = _G.GameTooltip
+  if not tooltip or not tooltip:IsShown() then return end
+  local numLines = tooltip.NumLines and tooltip:NumLines() or 0
+  if numLines <= 1 then return end
+  local changed = false
+  for i = 2, numLines do
+    local fs = _G["GameTooltipTextLeft" .. i]
+    local text = fs and fs.GetText and fs:GetText()
+    if text and text ~= "" then
+      local bullet, rest = string.match(text, "^(%s*%-%s*)(.+)$")
+      if bullet and rest and isStillEnglish(rest) then
+        local tr = pfCoA and type(pfCoA.TranslateObjective) == "function" and pfCoA.TranslateObjective(rest)
+        if not tr or tr == rest then
+          tr = translateName("items", rest)
+        end
+        if tr and tr ~= rest then
+          setDisplayText(fs, bullet .. tr)
+          changed = true
+        end
+      end
+    end
+  end
+  if changed and tooltip.Show then tooltip:Show() end
+end
+
 local function translateCallBoardButton(btn)
   if not btn then return end
-  if not btn._pfCoAHooked and type(btn.SetQuest) == "function" then
+  if not btn._pfCoAHooked then
     btn._pfCoAHooked = true
-    hooksecurefunc(btn, "SetQuest", translateCallBoardButton)
+    if type(btn.SetQuest) == "function" then
+      hooksecurefunc(btn, "SetQuest", translateCallBoardButton)
+    end
+    if type(btn.HookScript) == "function" then
+      btn:HookScript("OnEnter", translateCallBoardRewardTooltip)
+    end
   end
   if not btn.fontString then return end
   local cn = btn.ID and chineseName("quests", btn.ID)

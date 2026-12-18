@@ -106,8 +106,13 @@ pfQuest:SetScript("OnEvent", function()
       pfQuest.updateQuestGivers = true
       skillstate = skills
     end
-  elseif event == "PLAYER_LEVEL_UP" or event == "PLAYER_ENTERING_WORLD" then
+  elseif event == "PLAYER_LEVEL_UP" then
     pfQuest.updateQuestGivers = true
+  elseif event == "PLAYER_ENTERING_WORLD" then
+    if not this.giversInitialized then
+      this.giversInitialized = true
+      pfQuest.updateQuestGivers = true
+    end
   else
     pfQuest.updateQuestLog = true
   end
@@ -203,11 +208,12 @@ pfQuest:SetScript("OnUpdate", function()
           pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
         end
 
-        -- skip quest objective detection on manual and tacked mode
+        -- skip quest objective detection on manual and tracked mode
+        -- (extended slots 26-50 are not watched until swapped into slots 1-25)
         if pfQuest_config["trackingmethod"] ~= 3 and
-          (pfQuest_config["trackingmethod"] ~= 2 or IsQuestWatched(entry[3]))
+          (pfQuest_config["trackingmethod"] ~= 2 or (entry[3] and IsQuestWatched(entry[3])))
         then
-          local meta = { ["addon"] = "PFQUEST", ["qlogid"] = entry[3] }
+          local meta = { ["addon"] = "PFQUEST", ["qlogid"] = entry[3], ["extended"] = (entry[3] == nil) and true or nil }
           pfDatabase:SearchQuestID(entry[2], meta)
         end
       end
@@ -297,6 +303,45 @@ function pfQuest:UpdateQuestlog()
       found = found + 1
       if found >= numQuests then
         break
+      end
+    end
+  end
+
+  -- Also merge Ascension extended quest log (slots 26-50) so all 50 quests
+  -- share unified map pins, turn-in icons, ! giver suppression, and seamless
+  -- native<->extended slot swaps without false REMOVE/NEW rebuilds.
+  if pfCoA and pfCoA.extendedByID and pfCoA.GetExtendedQuestStateString then
+    for questid, slotData in pairs(pfCoA.extendedByID) do
+      if not pfQuest.questlog_tmp[questid] then
+        local info = pfCoA.extendedInfo and pfCoA.extendedInfo[questid]
+        local zh = pfDB and pfDB["quests"] and pfDB["quests"]["loc"] and pfDB["quests"]["loc"][questid]
+        local title = (zh and zh.T) or (info and info.title) or tostring(questid)
+        local state = pfCoA.GetExtendedQuestStateString(slotData)
+
+        if not pfQuest.questlog[questid] then
+          table.insert(pfQuest.queue, { title, questid, nil, "NEW" })
+          pfQuest.questlog_tmp[questid] = {
+            title = title,
+            qlogid = nil,
+            extended = true,
+            state = state,
+          }
+          change = true
+        elseif pfQuest.questlog[questid].qlogid ~= nil and pfQuest.questlog[questid].state == state then
+          -- Swapped out from native slots 1-25 into extended slots 26-50 with same state
+          pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+          pfQuest.questlog_tmp[questid].qlogid = nil
+          pfQuest.questlog_tmp[questid].extended = true
+        elseif pfQuest.questlog[questid].state ~= state then
+          table.insert(pfQuest.queue, { title, questid, nil, "RELOAD" })
+          pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+          pfQuest.questlog_tmp[questid].qlogid = nil
+          pfQuest.questlog_tmp[questid].extended = true
+          pfQuest.questlog_tmp[questid].state = state
+          change = true
+        else
+          pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+        end
       end
     end
   end
@@ -482,17 +527,29 @@ function pfQuest:AddQuestLogIntegration()
   pfQuest.buttonShow:SetHeight(20)
   pfQuest.buttonShow:SetText(pfQuest_Loc["Show"])
   pfQuest.buttonShow:SetPoint("TOP", dockTitle, "TOP", -110, 0)
-  pfQuest.buttonShow:SetScript("OnClick", function()
-    local questIndex = GetQuestLogSelection()
-    local questids = pfDatabase:GetQuestIDs(questIndex)
-    local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
-    local id = questids and tonumber(questids[1])
-    if header or not id then return end
 
-    local maps, meta = {}, { ["addon"] = "PFQUEST", ["qlogid"] = questIndex }
+  local onShowClick = function()
+    local questIndex = GetQuestLogSelection()
+    local id, meta
+    if (not questIndex or questIndex == 0) and type(ExtendedQuestLog_IsSelected) == "function" and ExtendedQuestLog_IsSelected() then
+      id = pfCoA and ((pfCoA.GetExtendedSelectedQuestID and pfCoA.GetExtendedSelectedQuestID()) or pfCoA.extendedSelectedQuestID)
+      id = tonumber(id)
+      meta = { ["addon"] = "PFQUEST", ["extended"] = true }
+    else
+      local questids = pfDatabase:GetQuestIDs(questIndex)
+      local title, _, _, header = compat.GetQuestLogTitle(questIndex)
+      id = questids and tonumber(questids[1])
+      if header then return end
+      meta = { ["addon"] = "PFQUEST", ["qlogid"] = questIndex }
+    end
+    if not id then return end
+
+    local maps = {}
     maps = pfDatabase:SearchQuestID(id, meta, maps)
     pfMap:ShowMapID(pfDatabase:GetBestMap(maps))
-  end)
+  end
+
+  pfQuest.buttonShow:SetScript("OnClick", onShowClick)
 
   pfQuest.buttonHide = pfQuest.buttonHide or CreateFrame("Button", "pfQuestHide", dockFrame, "UIPanelButtonTemplate")
   pfQuest.buttonHide:SetWidth(70)
@@ -501,6 +558,18 @@ function pfQuest:AddQuestLogIntegration()
   pfQuest.buttonHide:SetPoint("TOP", dockTitle, "TOP", -37, 0)
   pfQuest.buttonHide:SetScript("OnClick", function()
     local questIndex = GetQuestLogSelection()
+    if (not questIndex or questIndex == 0) and type(ExtendedQuestLog_IsSelected) == "function" and ExtendedQuestLog_IsSelected()
+      and pfCoA and pfCoA.extendedSelectedQuestID then
+      local id = tonumber(pfCoA.extendedSelectedQuestID)
+      if pfCoA.extendedSelectedTitle then pfMap:DeleteNode("PFQUEST", pfCoA.extendedSelectedTitle) end
+      if id and pfDB["quests"]["loc"][id] and pfDB["quests"]["loc"][id].T then
+        pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][id].T)
+      end
+      if id and pfDB["quests"]["enUS"][id] and pfDB["quests"]["enUS"][id].T then
+        pfMap:DeleteNode("PFQUEST", pfDB["quests"]["enUS"][id].T)
+      end
+      return
+    end
     local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
     if header then return end
 
@@ -612,13 +681,16 @@ local pfHookRemoveQuestWatch = RemoveQuestWatch
 RemoveQuestWatch = function(questIndex)
   local ret = pfHookRemoveQuestWatch(questIndex)
 
-  if questIndex then
-    local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
-    pfMap:DeleteNode("PFQUEST", title)
+  -- Watch toggles only affect map nodes in "tracked quests only" mode (2),
+  -- and never change available quest givers (avoids full SearchQuests spikes
+  -- when CoA's extended quest log swaps watches).
+  if pfQuest_config["trackingmethod"] == 2 then
+    if questIndex then
+      local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
+      pfMap:DeleteNode("PFQUEST", title)
+    end
+    pfQuest.updateQuestLog = true
   end
-
-  pfQuest.updateQuestLog = true
-  pfQuest.updateQuestGivers = true
 
   return ret
 end
@@ -627,8 +699,9 @@ end
 local pfHookAddQuestWatch = AddQuestWatch
 AddQuestWatch = function(questIndex)
   local ret = pfHookAddQuestWatch(questIndex)
-  pfQuest.updateQuestLog = true
-  pfQuest.updateQuestGivers = true
+  if pfQuest_config["trackingmethod"] == 2 then
+    pfQuest.updateQuestLog = true
+  end
   return ret
 end
 
@@ -648,6 +721,25 @@ local function EffectiveQuestLevel(level)
 end
 
 local function UpdateQuestLevel(button, id)
+  if not button or not button:IsShown() then return end
+  -- Extended quest log rows (slots 26-50): button:GetID() is a placeholder native index;
+  -- format directly from pfCoA.extendedSlots/extendedInfo instead of touching native log!
+  if button.extendedEntry then
+    local entry = button.extendedEntry
+    if entry.header or not entry.slot then return end
+    local slotData = pfCoA and pfCoA.extendedSlots and pfCoA.extendedSlots[entry.slot]
+    local qid = slotData and slotData.questId
+    local info = qid and pfCoA.extendedInfo and pfCoA.extendedInfo[qid]
+    local level = info and info.level or 0
+    local text = button:GetText()
+    if not text or text == "" then return end
+    local clean = string.gsub(text, "^%s*%[%d+%+?%]%s*", "")
+    clean = string.gsub(clean, "^%s+", "")
+    button:SetText(" [" .. ( EffectiveQuestLevel(level) or "??" ) .. "] " .. clean)
+    if QuestLogTitleButton_Resize then QuestLogTitleButton_Resize(button) end
+    return
+  end
+
   local title, level, tag, header = compat.GetQuestLogTitle(id)
   if header or not title then return end
   local displayTitle = GetQuestLogTitle(id) or title
@@ -659,10 +751,21 @@ end
 -- Recolor scaled (level 0) quests like an on-level quest; the selected entry keeps
 -- the base quest log's highlight color.
 local function FixScaledQuestColor(button, id)
-  if not button or not id or id == 0 then return end
-  local title, level, _, header = compat.GetQuestLogTitle(id)
-  if header or not title or level ~= 0 then return end
-  if id == GetQuestLogSelection() then return end
+  if not button or not button:IsShown() then return end
+  if button.extendedEntry then
+    local entry = button.extendedEntry
+    if entry.header or not entry.slot then return end
+    local slotData = pfCoA and pfCoA.extendedSlots and pfCoA.extendedSlots[entry.slot]
+    local qid = slotData and slotData.questId
+    local info = qid and pfCoA.extendedInfo and pfCoA.extendedInfo[qid]
+    if not info or info.level ~= 0 then return end
+    if pfCoA.GetExtendedSelectedQuestID and pfCoA.GetExtendedSelectedQuestID() == qid then return end
+  else
+    if not id or id == 0 then return end
+    local title, level, _, header = compat.GetQuestLogTitle(id)
+    if header or not title or level ~= 0 then return end
+    if id == GetQuestLogSelection() then return end
+  end
   local getColor = GetQuestDifficultyColor or GetDifficultyColor
   local color = getColor and getColor(UnitLevel("player"))
   if not color then return end
@@ -677,11 +780,51 @@ local function FixScaledQuestColor(button, id)
   if mates then mates:SetTextColor(color.r, color.g, color.b) end
 end
 
--- Update quest id button
-local pfHookQuestLog_Update = QuestLog_Update
-QuestLog_Update = function()
-  pfHookQuestLog_Update()
+local function SyncQuestLogButtons()
+  if pfQuest_config["questlogbuttons"] ~= "1" then return end
+  if not pfQuest.buttonShow or not pfQuest.buttonHide then return end
 
+  local sel = GetQuestLogSelection()
+  local questids = sel and sel > 0 and pfDatabase:GetQuestIDs(sel) or nil
+  if questids and questids[1] and tonumber(questids[1]) and pfQuest.questlog[questids[1]] then
+    pfQuest.buttonOnline:SetID(questids[1])
+    pfQuest.buttonOnline:Show()
+    pfQuest.buttonLanguage:Show()
+    pfQuest.buttonShow:Enable()
+    pfQuest.buttonHide:Enable()
+
+    if pfQuest_config.showids == "1" then
+      pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222id: " .. questids[1] .. "|cff000000]")
+      pfQuest.buttonOnline:SetWidth(pfQuest.buttonOnline.txt:GetStringWidth())
+    end
+  elseif type(ExtendedQuestLog_IsSelected) == "function" and ExtendedQuestLog_IsSelected() then
+    local extId = pfCoA and ((pfCoA.GetExtendedSelectedQuestID and pfCoA.GetExtendedSelectedQuestID()) or pfCoA.extendedSelectedQuestID)
+    extId = tonumber(extId)
+    if extId and pfDB["quests"]["data"][extId] then
+      pfQuest.buttonOnline:SetID(extId)
+      pfQuest.buttonOnline:Show()
+      pfQuest.buttonLanguage:Hide()
+      pfQuest.buttonShow:Enable()
+      pfQuest.buttonHide:Enable()
+      if pfQuest_config.showids == "1" then
+        pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222id: " .. extId .. "|cff000000]")
+        pfQuest.buttonOnline:SetWidth(pfQuest.buttonOnline.txt:GetStringWidth())
+      end
+    else
+      pfQuest.buttonOnline:Hide()
+      pfQuest.buttonLanguage:Hide()
+      pfQuest.buttonShow:Disable()
+      pfQuest.buttonHide:Disable()
+    end
+  else
+    pfQuest.buttonOnline:Hide()
+    pfQuest.buttonLanguage:Hide()
+    pfQuest.buttonShow:Disable()
+    pfQuest.buttonHide:Disable()
+  end
+end
+
+local function OnQuestLogUpdatePost()
   -- Independent of the level-prefix option: fix the grey color of scaled quests.
   if client >= 30300 and QuestLogScrollFrame and QuestLogScrollFrame.buttons then
     for _, button in pairs(QuestLogScrollFrame.buttons) do
@@ -701,40 +844,36 @@ QuestLog_Update = function()
     end
   end
 
-  if pfQuest_config["questlogbuttons"] ==  "1" then
-    local questids = pfDatabase:GetQuestIDs(GetQuestLogSelection())
-    if questids and questids[1] and tonumber(questids[1]) and pfQuest.questlog[questids[1]] then
-      pfQuest.buttonOnline:SetID(questids[1])
-      pfQuest.buttonOnline:Show()
-      pfQuest.buttonLanguage:Show()
-      -- enable buttons
-      pfQuest.buttonShow:Enable()
-      pfQuest.buttonHide:Enable()
+  SyncQuestLogButtons()
+end
 
-      if pfQuest_config.showids == "1" then
-        pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222id: " .. questids[1] .. "|cff000000]")
-        pfQuest.buttonOnline:SetWidth(pfQuest.buttonOnline.txt:GetStringWidth())
-      end
-    else
-      pfQuest.buttonOnline:Hide()
-      pfQuest.buttonLanguage:Hide()
-      -- disable buttons
-      pfQuest.buttonShow:Disable()
-      pfQuest.buttonHide:Disable()
-    end
+-- Use hooksecurefunc on WotLK 3.3.5a so Blizzard's QuestLogFrame & WorldMapFrame
+-- are never tainted by global function replacement.
+if client >= 30300 and type(hooksecurefunc) == "function" then
+  hooksecurefunc("QuestLog_Update", OnQuestLogUpdatePost)
+  if type(QuestLog_UpdateQuestDetails) == "function" then
+    hooksecurefunc("QuestLog_UpdateQuestDetails", SyncQuestLogButtons)
   end
-end
-
--- attach the new function to the scroll frame
-if QuestLogScrollFrame then
-  QuestLogScrollFrame.update = QuestLog_Update
-end
-
--- refresh language and url on quest selection
-local pfHookQuestLogTitleButton_OnClick = QuestLogTitleButton_OnClick
-QuestLogTitleButton_OnClick = function(self, button)
-  pfHookQuestLogTitleButton_OnClick(self, button)
-  QuestLog_Update()
+  if QuestLogScrollFrame and type(QuestLogScrollFrame.update) == "function" then
+    hooksecurefunc(QuestLogScrollFrame, "update", OnQuestLogUpdatePost)
+  end
+  if type(QuestLogTitleButton_OnClick) == "function" then
+    hooksecurefunc("QuestLogTitleButton_OnClick", SyncQuestLogButtons)
+  end
+else
+  local pfHookQuestLog_Update = QuestLog_Update
+  QuestLog_Update = function()
+    pfHookQuestLog_Update()
+    OnQuestLogUpdatePost()
+  end
+  if QuestLogScrollFrame then
+    QuestLogScrollFrame.update = QuestLog_Update
+  end
+  local pfHookQuestLogTitleButton_OnClick = QuestLogTitleButton_OnClick
+  QuestLogTitleButton_OnClick = function(self, button)
+    pfHookQuestLogTitleButton_OnClick(self, button)
+    QuestLog_Update()
+  end
 end
 
 if not GetQuestLink then -- Allow to send questlinks from questlog

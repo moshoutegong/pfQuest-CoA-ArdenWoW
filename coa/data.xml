@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Include file="init.lua"/>
+  <Include file="data_wotlk_coords.lua"/>
   <Include file="data_01.lua"/>
   <Include file="data_02.lua"/>
   <Include file="data_03.lua"/>
@@ -57,4 +58,6 @@
   <Include file="data_arden_npcs_03.lua"/>
   <Include file="data_local_custom.lua"/>
   <Include file="data_local_custom_locale.lua"/>
+  <Include file="data_arden_20261217.lua"/>
+  <Include file="data_arden_consistency.lua"/>
 </Ui>

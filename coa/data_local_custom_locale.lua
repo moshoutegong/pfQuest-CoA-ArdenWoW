@@ -1546,3 +1546,7 @@ pfCoA.imported[200169]=true; pfCoA.friendText[200169]=true
 pfDB["quests"]["enUS"][500000]={["D"]="Have a wondrous Winter Veil, $N!$B$BWhile most people enjoy the feast of Winter Veil, there are people out there who wish to see it canceled. Obviously, we must do everything we can to stop them from ruining Winter Veil.$B$BLocated in the Alterac Mountains, Grumpus resides in the snowy area waiting for the perfect time to strike. The amount of hatred he has for Winter Veil is too much and we must stop him!",["O"]="Travel to the Alterac Mountains and defeat Grumpus in order to save Winter Veil!",["T"]="Winter Veil Emergency: Grumpus!"}; if pfDB["quests"]["enUS-tbc"] then pfDB["quests"]["enUS-tbc"][500000]=nil end
 pfDB["quests"]["zhCN"][500000]={["D"]="愿你度过一个美妙的冬幕节，$N！$B$B虽然大多数人都在尽情享受冬幕节的盛宴，但外面总有人想方设法取消这个节日。显然，我们必须竭尽所能阻止他们破坏冬幕节。$B$B格鲁姆普斯就盘踞在奥特兰克山脉的雪地里，伺机而动。他对冬幕节的仇恨实在太深了，我们必须阻止他！",["O"]="前往奥特兰克山脉击败格鲁姆普斯，拯救冬幕节！",["T"]="冬幕节危机：格鲁姆普斯！"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][500000]=nil end
 pfCoA.imported[500000]=true; pfCoA.friendText[500000]=true
+
+-- Unify Desert Predators (18106) mob names with official zhCN unit names (石行蜘蛛/泥浆摧毁者/石钳巨蝎)
+pfDB["quests"]["zhCN"][18106]={["D"]="英雄，希利苏斯虽被多数人视为荒芜之地，实则孕育着适应严酷环境的生命。但如今石行蜘蛛、泥浆摧毁者和石钳巨蝎等生物变得愈发凶暴，它们破坏生态平衡，猎食弱小生灵。此事不容坐视。请深入这片焦灼荒漠，遏制这些沙漠掠食者的威胁。",["O"]="在希利苏斯的干旱平原击杀5只石行蜘蛛、5只泥浆摧毁者和5只石钳巨蝎。",["T"]="沙漠掠食者"}; if pfDB["quests"]["zhCN-tbc"] then pfDB["quests"]["zhCN-tbc"][18106]=nil end
+pfCoA.imported[18106]=true; pfCoA.friendText[18106]=true

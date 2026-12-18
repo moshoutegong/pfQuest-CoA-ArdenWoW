@@ -1084,6 +1084,9 @@ function pfDatabase:SearchQuestID(id, meta, maps)
       end
     end
 
+    local extQuest = (not meta["qlogid"] and meta["addon"] == "PFQUEST" and pfCoA and pfCoA.GetExtendedQuest)
+      and pfCoA.GetExtendedQuest(id) or nil
+
     -- search quest-ender
     if quests[id]["end"] then
       -- units
@@ -1094,6 +1097,13 @@ function pfDatabase:SearchQuestID(id, meta, maps)
           if meta["qlogid"] then
             local _, _, _, _, _, complete = compat.GetQuestLogTitle(meta["qlogid"])
             complete = complete or GetNumQuestLeaderBoards(meta["qlogid"]) == 0 and true or nil
+            if complete then
+              meta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
+            else
+              meta["texture"] = pfQuestConfig.path.."\\img\\complete"
+            end
+          elseif extQuest then
+            local complete = extQuest.complete or (extQuest.entries and #extQuest.entries == 0)
             if complete then
               meta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
             else
@@ -1116,6 +1126,13 @@ function pfDatabase:SearchQuestID(id, meta, maps)
           if meta["qlogid"] then
             local _, _, _, _, _, complete = compat.GetQuestLogTitle(meta["qlogid"])
             complete = complete or GetNumQuestLeaderBoards(meta["qlogid"]) == 0 and true or nil
+            if complete then
+              meta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
+            else
+              meta["texture"] = pfQuestConfig.path.."\\img\\complete"
+            end
+          elseif extQuest then
+            local complete = extQuest.complete or (extQuest.entries and #extQuest.entries == 0)
             if complete then
               meta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
             else
@@ -1166,6 +1183,44 @@ function pfDatabase:SearchQuestID(id, meta, maps)
           local i, j, itemName, objNum, objNeeded = strfind(text, pfUI.api.SanitizePattern(QUEST_OBJECTS_FOUND))
           for id in pairs(pfDatabase:GetIDByName(itemName, "items")) do
             parse_obj["I"][id] = ( objNum + 0 >= objNeeded + 0 or done ) and "DONE" or "PROG"
+          end
+        end
+      end
+    end
+  elseif meta["addon"] == "PFQUEST" and pfCoA and pfCoA.GetExtendedQuest then
+    -- Support Ascension extended quest log (slots 26-50)
+    local ext = pfCoA.GetExtendedQuest(id)
+    if ext then
+      if ext.complete then return maps end
+      if ext.entries then
+        for i = 1, #ext.entries do
+          local entry = ext.entries[i]
+          local _, _, done = pfCoA.GetExtendedObjectiveProgress(ext, entry)
+          local flag = done and "DONE" or "PROG"
+          if entry.type == "c" or entry.type == "t" then
+            if entry.id and entry.id > 0 then parse_obj["U"][entry.id] = flag end
+            if entry.text and entry.text ~= "" then
+              for mid in pairs(pfDatabase:GetIDByName(entry.text, "units")) do
+                parse_obj["U"][mid] = flag
+              end
+              for oid in pairs(pfDatabase:GetIDByName(entry.text, "objects")) do
+                parse_obj["O"][oid] = flag
+              end
+            end
+          elseif entry.type == "g" then
+            if entry.id and entry.id > 0 then parse_obj["O"][entry.id] = flag end
+            if entry.text and entry.text ~= "" then
+              for oid in pairs(pfDatabase:GetIDByName(entry.text, "objects")) do
+                parse_obj["O"][oid] = flag
+              end
+            end
+          elseif entry.type == "i" then
+            if entry.id and entry.id > 0 then parse_obj["I"][entry.id] = flag end
+            if entry.text and entry.text ~= "" then
+              for iid in pairs(pfDatabase:GetIDByName(entry.text, "items")) do
+                parse_obj["I"][iid] = flag
+              end
+            end
           end
         end
       end
@@ -1386,10 +1441,18 @@ end
 -- Scans for all available quests
 -- Adds map nodes for each quest starter and ender
 -- Returns its map table
+local VERTEX_DEFAULT = { 0, 0, 0 }
+local VERTEX_HIGH = { 1, .6, .6 }
+local VERTEX_LOW = { 1, 1, 1 }
+local VERTEX_EVENT = { .2, .8, 1 }
+
 function pfDatabase:SearchQuests(meta, maps)
   local level, minlvl, maxlvl, race, class, prof, festival
   local maps = maps or {}
   local meta = meta or {}
+  local texAvailC = pfQuestConfig.path.."\\img\\available_c"
+  local texAvail = pfQuestConfig.path.."\\img\\available"
+  local questLoc = pfDB.quests.loc
 
   local plevel = UnitLevel("player")
   local pfaction = UnitFactionGroup("player")
@@ -1406,46 +1469,50 @@ function pfDatabase:SearchQuests(meta, maps)
   local _, class = UnitClass("player")
   local pclass = pfDatabase:GetBitByClass(class)
 
-  for id in pairs(quests) do
+  for id, qdata in pairs(quests) do
     if pfDatabase:QuestFilter(id, plevel, pclass, prace) then
       -- set metadata
-      meta["quest"] = ( pfDB.quests.loc[id] and pfDB.quests.loc[id].T ) or UNKNOWN
+      local locEntry = questLoc[id]
+      meta["quest"] = ( locEntry and locEntry.T ) or UNKNOWN
       meta["questid"] = id
-      meta["texture"] = pfQuestConfig.path.."\\img\\available_c"
+      meta["texture"] = texAvailC
 
-      meta["qlvl"] = quests[id]["lvl"]
-      meta["qmin"] = quests[id]["min"]
+      local qlvl = qdata["lvl"]
+      local qmin = qdata["min"]
+      meta["qlvl"] = qlvl
+      meta["qmin"] = qmin
 
-      meta["vertex"] = { 0, 0, 0 }
+      meta["vertex"] = VERTEX_DEFAULT
       meta["layer"] = 3
 
       -- tint high level quests red
-      if quests[id]["min"] and quests[id]["min"] > plevel then
-        meta["texture"] = pfQuestConfig.path.."\\img\\available"
-        meta["vertex"] = { 1, .6, .6 }
+      if qmin and qmin > plevel then
+        meta["texture"] = texAvail
+        meta["vertex"] = VERTEX_HIGH
         meta["layer"] = 2
       end
 
       -- tint low level quests grey
-      if quests[id]["lvl"] and quests[id]["lvl"] + 10 < plevel then
-        meta["texture"] = pfQuestConfig.path.."\\img\\available"
-        meta["vertex"] = { 1, 1, 1 }
+      if qlvl and qlvl + 10 < plevel then
+        meta["texture"] = texAvail
+        meta["vertex"] = VERTEX_LOW
         meta["layer"] = 2
       end
 
       -- tint event quests as blue
-      if quests[id]["event"] then
-        meta["texture"] = pfQuestConfig.path.."\\img\\available"
-        meta["vertex"] = { .2, .8, 1 }
+      if qdata["event"] then
+        meta["texture"] = texAvail
+        meta["vertex"] = VERTEX_EVENT
         meta["layer"] = 2
       end
 
       -- iterate over all questgivers
-      if quests[id]["start"] then
+      local qstart = qdata["start"]
+      if qstart then
         -- units
-        if quests[id]["start"]["U"] then
+        if qstart["U"] then
           meta["QTYPE"] = "NPC_START"
-          for _, unit in pairs(quests[id]["start"]["U"]) do
+          for _, unit in pairs(qstart["U"]) do
             if units[unit] and strfind(units[unit]["fac"] or pfaction, pfaction) then
               maps = pfDatabase:SearchMobID(unit, meta, maps)
             end
@@ -1453,9 +1520,9 @@ function pfDatabase:SearchQuests(meta, maps)
         end
 
         -- objects
-        if quests[id]["start"]["O"] then
+        if qstart["O"] then
           meta["QTYPE"] = "OBJECT_START"
-          for _, object in pairs(quests[id]["start"]["O"]) do
+          for _, object in pairs(qstart["O"]) do
             if objects[object] and strfind(objects[object]["fac"] or pfaction, pfaction) then
               maps = pfDatabase:SearchObjectID(object, meta, maps)
             end

@@ -1,9 +1,8 @@
 ## Interface: 30300
-## Title: |cff33ffccpf|cffffffffQuest |cffff5555[BETA]
+## Title: |cff33ffccpf|cffffffffQuest |cffff5555[Arden定制版]
 ## Author: Shagu, 黑猫、B站魔兽特工
-## Notes: A Questhelper and Database
-## Notes-ruRU: Облегченный помощник заданий и база данных
-## Version: 6.9.5-CoA-zhCN.19
+## Notes: 基于Arden服务器深度定制的任务插件，由B站魔兽特工持续汉化更新与修复（QQ87862345）
+## Version: 6.9.5-CoA-zhCN.20
 ## OptionalDeps: pfUI-wotlk
 ## SavedVariables: pfQuest_questcache, pfQuest_CNMissing, pfQuest_CNExtIds
 ## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server

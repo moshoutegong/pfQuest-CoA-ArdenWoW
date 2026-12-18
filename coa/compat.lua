@@ -236,9 +236,16 @@ local function lookupEntityZh(name)
 end
 
 local function translateObjectivePattern(trimmed)
-  local lower = string.lower(trimmed)
+  local lower = string.gsub(string.lower(trimmed), "[%.!]+$", "")
+  if lower == "complete any lfg dungeon" or lower == "complete a lfg dungeon" or lower == "complete an lfg dungeon" then
+    return "完成任意随机地下城"
+  end
+  if lower == "complete any dungeon" or lower == "complete a dungeon" then
+    return "完成任意地下城"
+  end
   local diff = string.match(lower, "^complete any (.+) lfg dungeon$")
     or string.match(lower, "^complete a (.+) lfg dungeon$")
+    or string.match(lower, "^complete an (.+) lfg dungeon$")
   if diff and OBJ_DIFF_ZH[diff] then
     return "完成任意" .. OBJ_DIFF_ZH[diff] .. "随机地下城"
   end
@@ -320,6 +327,9 @@ function pfCoA.TranslateObjective(text)
   end
   if not stem then
     stem, count = string.match(text, "^(.-)(%s*\195\151%s*%d+.*)$")
+  end
+  if not stem then
+    stem, count = string.match(text, "^(.-)(%s+[xX]%s*%d+.*)$")
   end
   stem, count = stem or text, count or ""
   local trimmed = string.match(stem, "^%s*(.-)%s*$") or stem
